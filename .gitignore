@@ -1,0 +1,19 @@
+# Live mutable data (never overwrite on git pull!)
+data.json
+dist/data.json
+data.backup.json
+dist/assets/images/uploads/*
+!dist/assets/images/uploads/.gitkeep
+
+# Local / generated bundles & secrets
+scripts/import_excel_demo.py
+dist-public/
+.chrome-preview/
+.env
+deploy_secret.txt
+*.zip
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.log
