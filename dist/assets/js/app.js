@@ -74,7 +74,7 @@
     document.getElementById('detailView').style.display = 'none';
     document.getElementById('detailStickyBar').style.display = 'none';
     document.getElementById('headerBackBtn').style.display = 'none';
-    document.title = `${state.data.contact.brandName || 'Màu Phim Studio'} — Chọn Thợ Ảnh`;
+    document.title = `${state.data.contact.brandName || 'NAL'} — Chọn Thợ Ảnh`;
     renderDirectory();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -95,7 +95,7 @@
     document.getElementById('detailView').style.display = 'block';
     document.getElementById('detailStickyBar').style.display = 'block';
     document.getElementById('headerBackBtn').style.display = 'inline-grid';
-    document.title = `${ph.name} — ${state.data.contact.brandName || 'Màu Phim Studio'}`;
+    document.title = `${ph.name} — ${state.data.contact.brandName || 'NAL'}`;
 
     renderDetailProfile(ph);
     renderDetailTabs();
@@ -106,9 +106,9 @@
 
   function renderBrand() {
     const c = state.data.contact || {};
-    document.getElementById('brandShort').textContent = c.brandShort || 'MP';
-    document.getElementById('brandName').textContent = c.brandName || 'Màu Phim Studio';
-    document.getElementById('footerBrandName').textContent = c.brandName || 'Màu Phim Studio';
+    document.getElementById('brandShort').textContent = c.brandShort || 'NL';
+    document.getElementById('brandName').textContent = c.brandName || 'NAL';
+    document.getElementById('footerBrandName').textContent = c.brandName || 'NAL';
     document.getElementById('currentYear').textContent = new Date().getFullYear();
   }
 

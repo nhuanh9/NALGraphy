@@ -1,5 +1,5 @@
 /**
- * Shared Data Store for Màu Phim Studio
+ * Shared Data Store for NAL
  * Supports:
  *  1. Local Flask backend (/api/data, /api/upload) -> writes directly to data.json
  *  2. Static Free Hosting (Cloudflare Pages / Netlify / Vercel / GitHub Pages) -> data.json + localStorage
@@ -13,8 +13,8 @@
     version: '1.0.0',
     updatedAt: '2026-12-30T13:15:00+07:00',
     contact: {
-      brandName: 'Màu Phim Studio',
-      brandShort: 'MP',
+      brandName: 'NAL',
+      brandShort: 'NL',
       photographerName: 'Minh Khôi',
       tagline: 'Kỷ yếu · Chân dung · Sự kiện — Bắt trọn năng lượng Gen Z',
       heroBadge: 'Nhận lịch mùa Kỷ Yếu & Chân Dung 2027',

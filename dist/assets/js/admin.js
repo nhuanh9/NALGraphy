@@ -784,7 +784,7 @@
         <h2 style="margin:0 0 12px;font-size:1.1rem;">Cài đặt chung</h2>
         <form id="studioSettingsForm" class="form-grid">
           <div class="form-field"><label>Tên Studio</label><input name="brandName" value="${escapeHtml(c.brandName || '')}" required /></div>
-          <div class="form-field"><label>Ký hiệu logo</label><input name="brandShort" maxlength="3" value="${escapeHtml(c.brandShort || 'MP')}" /></div>
+          <div class="form-field"><label>Ký hiệu logo</label><input name="brandShort" maxlength="3" value="${escapeHtml(c.brandShort || 'NL')}" /></div>
           <div class="form-field full" style="align-items:flex-end;">
             <button type="submit" class="btn-primary"><i data-lucide="save" width="15" height="15"></i><span>Lưu tên Studio</span></button>
           </div>
@@ -807,7 +807,7 @@
       e.preventDefault();
       const fd = new FormData(e.target);
       state.data.contact.brandName = fd.get('brandName').trim();
-      state.data.contact.brandShort = fd.get('brandShort').trim() || 'MP';
+      state.data.contact.brandShort = fd.get('brandShort').trim() || 'NL';
       await persist('Đã lưu tên Studio');
     });
     document.getElementById('exportJsonBtn').addEventListener('click', () => {
