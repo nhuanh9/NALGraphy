@@ -374,8 +374,42 @@
     return { ok: true, booking: cleanEntry, savedToServer: false };
   }
 
+  function classifySlot(timeSlot) {
+    const s = String(timeSlot || '').toLowerCase();
+    if (s.includes('cả ngày') || s.includes('full')) return 'all';
+    if (s.includes('sáng') || s.includes('07:') || s.includes('08:') || s.includes('09:') || s.includes('10:')) {
+      if (s.includes('chiều') || s.includes('15:') || s.includes('16:') || s.includes('17:')) return 'all';
+      return 'morning';
+    }
+    if (s.includes('chiều') || s.includes('13:') || s.includes('14:') || s.includes('15:') || s.includes('16:')) return 'afternoon';
+    if (s.includes('tối') || s.includes('18:') || s.includes('19:') || s.includes('20:')) return 'evening';
+    return 'all';
+  }
+
+  async function loadAvailability(fallbackBookings = []) {
+    const hasServer = await detectServer();
+    if (hasServer) {
+      try {
+        const res = await fetch(`/api/availability?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json.availability)) return json.availability;
+        }
+      } catch (_) {}
+    }
+    return (fallbackBookings || [])
+      .filter((b) => b.status !== 'Hủy' && b.date)
+      .map((b) => ({
+        photographerId: b.photographerId || '',
+        date: b.date,
+        slot: classifySlot(b.timeSlot)
+      }));
+  }
+
   window.PhotoStore = {
     loadData,
+    loadAvailability,
+    classifySlot,
     saveData,
     addBooking,
     detectServer,

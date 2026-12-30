@@ -1,12 +1,16 @@
 (function () {
-  const { loadData, addBooking, formatVND, escapeHtml } = window.PhotoStore;
+  const { loadData, loadAvailability, classifySlot, addBooking, formatVND, escapeHtml } = window.PhotoStore;
 
   const state = {
     data: null,
+    availability: [],       // Privacy-safe [{ photographerId, date, slot }] ONLY (zero customer PII)
     selectedPhId: '',       // '' = Directory View, else Detail View
-    detailTab: 'prices',    // 'prices' | 'samples' | 'photos' | 'addons' | 'benefits'
+    detailTab: 'prices',    // 'prices' | 'samples' | 'photos' | 'schedule' | 'addons' | 'benefits'
     selectedAlbumId: '',    // '' = Tất cả ảnh mẫu
     pricingSubTab: 'single', // 'single' | 'group'
+    calYear: new Date().getFullYear(),
+    calMonth: new Date().getMonth(),
+    calSelectedDate: '',
     selectedPackageId: '',
     selectedAddonIds: new Set(),
     modalToneId: null
@@ -86,6 +90,7 @@
     state.selectedPhId = ph.id;
     state.detailTab = tab;
     state.selectedAlbumId = '';
+    state.calSelectedDate = '';
     state.pricingSubTab = phItems(state.data.singlePackages, ph.id).length ? 'single' : 'group';
     state.selectedPackageId = '';
     state.selectedAddonIds.clear();
@@ -208,6 +213,120 @@
   function renderDetailTabs() {
     document.querySelectorAll('[data-detail-tab]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.detailTab === state.detailTab);
+    });
+  }
+
+  function getDayAvailability(phId, iso) {
+    const blocks = (state.availability || []).filter((x) => x.photographerId === phId && x.date === iso);
+    let morningBusy = false;
+    let afternoonBusy = false;
+    let eveningBusy = false;
+    for (const b of blocks) {
+      if (b.slot === 'all') { morningBusy = true; afternoonBusy = true; eveningBusy = true; }
+      else if (b.slot === 'morning') morningBusy = true;
+      else if (b.slot === 'afternoon') afternoonBusy = true;
+      else if (b.slot === 'evening') eveningBusy = true;
+    }
+    const status = (morningBusy && afternoonBusy) ? 'busy' : (morningBusy || afternoonBusy ? 'partial' : 'free');
+    return { morningBusy, afternoonBusy, eveningBusy, status };
+  }
+
+  function renderScheduleTab(wrap, ph) {
+    const y = state.calYear;
+    const m = state.calMonth;
+    const first = new Date(y, m, 1);
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const startOffset = (first.getDay() + 6) % 7;
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+    let cells = '';
+    for (let i = 0; i < startOffset; i++) cells += `<div class="avail-day empty"></div>`;
+    for (let day = 1; day <= daysInMonth; day++) {
+      const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const info = getDayAvailability(ph.id, iso);
+      const isPast = iso < todayIso;
+      const isToday = iso === todayIso;
+      const isSel = iso === state.calSelectedDate;
+      cells += `
+        <button type="button" class="avail-day ${info.status} ${isPast ? 'past' : ''} ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}" data-pick-date="${iso}" aria-label="Ngày ${day}/${m + 1}">
+          <span class="avail-num">${day}</span>
+          <span class="avail-slot-bars" title="Sáng / Chiều">
+            <span class="avail-pip ${info.morningBusy ? 'taken' : ''}"></span>
+            <span class="avail-pip ${info.afternoonBusy ? 'taken' : ''}"></span>
+          </span>
+        </button>
+      `;
+    }
+
+    let detailBox = '';
+    if (state.calSelectedDate) {
+      const [yy, mm, dd] = state.calSelectedDate.split('-');
+      const info = getDayAvailability(ph.id, state.calSelectedDate);
+      const suggestedSlot = !info.afternoonBusy ? 'Chiều (13:30 – 17:30)' : (!info.morningBusy ? 'Sáng (07:30 – 11:30)' : '');
+      detailBox = `
+        <div class="avail-detail-box">
+          <div>
+            <div style="font-size:0.95rem;font-weight:800;">Ngày ${dd}/${mm}/${yy}</div>
+            <div class="avail-detail-slots">
+              <span class="slot-chip ${info.morningBusy ? 'busy' : ''}">Sáng: ${info.morningBusy ? 'Đã bận' : 'Rảnh'}</span>
+              <span class="slot-chip ${info.afternoonBusy ? 'busy' : ''}">Chiều: ${info.afternoonBusy ? 'Đã bận' : 'Rảnh'}</span>
+              <span class="slot-chip ${info.eveningBusy ? 'busy' : ''}">Tối: ${info.eveningBusy ? 'Đã bận' : 'Rảnh'}</span>
+            </div>
+          </div>
+          ${suggestedSlot
+            ? `<button type="button" class="btn-primary" style="padding:9px 16px;font-size:0.84rem;" id="bookSelectedDateBtn" data-slot="${escapeHtml(suggestedSlot)}">Đặt ngày này</button>`
+            : `<span style="font-size:0.8rem;color:#fca5a5;font-weight:600;">Ngày này kín lịch</span>`
+          }
+        </div>
+      `;
+    }
+
+    wrap.innerHTML = `
+      <div class="avail-card">
+        <div class="calendar-header" style="margin-bottom:10px;">
+          <button type="button" class="btn-sm" id="pubCalPrev"><i data-lucide="chevron-left" width="15" height="15"></i></button>
+          <strong style="font-size:1.05rem;">Tháng ${m + 1} / ${y}</strong>
+          <button type="button" class="btn-sm" id="pubCalNext"><i data-lucide="chevron-right" width="15" height="15"></i></button>
+        </div>
+
+        <div class="avail-legend">
+          <span><i class="avail-dot free"></i> Rảnh</span>
+          <span><i class="avail-dot partial"></i> Còn 1 buổi (Sáng/Chiều)</span>
+          <span><i class="avail-dot busy"></i> Bận / Kín lịch</span>
+        </div>
+
+        <div class="avail-grid" style="margin-bottom:6px;">
+          <div class="calendar-dow">T2</div><div class="calendar-dow">T3</div><div class="calendar-dow">T4</div>
+          <div class="calendar-dow">T5</div><div class="calendar-dow">T6</div><div class="calendar-dow">T7</div><div class="calendar-dow">CN</div>
+        </div>
+        <div class="avail-grid">${cells}</div>
+
+        ${detailBox}
+        <p style="margin:12px 0 0;font-size:0.74rem;color:var(--text-subtle);text-align:center;">
+          Chạm vào ngày để xem rảnh/bận từng buổi (thông tin khách đặt trước luôn được bảo mật).
+        </p>
+      </div>
+    `;
+
+    document.getElementById('pubCalPrev').addEventListener('click', () => {
+      if (state.calMonth === 0) { state.calMonth = 11; state.calYear -= 1; } else { state.calMonth -= 1; }
+      state.calSelectedDate = '';
+      renderDetailContent();
+    });
+    document.getElementById('pubCalNext').addEventListener('click', () => {
+      if (state.calMonth === 11) { state.calMonth = 0; state.calYear += 1; } else { state.calMonth += 1; }
+      state.calSelectedDate = '';
+      renderDetailContent();
+    });
+    wrap.querySelectorAll('[data-pick-date]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.calSelectedDate = btn.dataset.pickDate;
+        renderDetailContent();
+      });
+    });
+    document.getElementById('bookSelectedDateBtn')?.addEventListener('click', (e) => {
+      openBookingModal({ presetDate: state.calSelectedDate, presetSlot: e.target.dataset.slot });
     });
   }
 
@@ -336,6 +455,8 @@
       wrap.querySelectorAll('[data-open-tone]').forEach((card) => {
         card.addEventListener('click', () => openToneModal(card.dataset.openTone));
       });
+    } else if (state.detailTab === 'schedule') {
+      renderScheduleTab(wrap, ph);
     } else if (state.detailTab === 'addons') {
       const addons = phItems(state.data.addons, ph.id);
       wrap.innerHTML = addons.length
@@ -449,17 +570,19 @@
       if (hint) hint.style.display = 'none';
       return;
     }
-    const hits = (state.data.bookings || []).filter(
-      (b) => b.photographerId === ph.id && b.date === dateVal && b.status !== 'Hủy'
-    );
-    if (hits.length) {
-      const slots = hits.map((b) => b.status === 'Bận' ? `Bận (${b.timeSlot})` : b.timeSlot).join(', ');
+    const info = getDayAvailability(ph.id, dateVal);
+    if (info.status === 'busy') {
       hint.className = 'date-busy-hint';
-      hint.textContent = `⚠ ${ph.name} đã có lịch: ${slots}`;
+      hint.textContent = `⚠ ${ph.name} kín lịch Sáng & Chiều ngày này.`;
+      hint.style.display = 'block';
+    } else if (info.status === 'partial') {
+      const freeLabel = !info.morningBusy ? 'Sáng' : 'Chiều';
+      hint.className = 'date-busy-hint';
+      hint.textContent = `⚠ Đã bận 1 buổi — còn rảnh buổi ${freeLabel}.`;
       hint.style.display = 'block';
     } else {
       hint.className = 'date-busy-hint free';
-      hint.textContent = `✓ ${ph.name} đang trống lịch ngày này!`;
+      hint.textContent = `✓ ${ph.name} đang rảnh cả ngày!`;
       hint.style.display = 'block';
     }
   }
@@ -482,10 +605,13 @@
     updateStickyBar();
   }
 
-  function openBookingModal({ packageId, toneId } = {}) {
+  function openBookingModal({ packageId, toneId, presetDate, presetSlot } = {}) {
     const ph = getPh(state.selectedPhId);
     if (!ph) return;
     document.getElementById('bookingModalTitle').textContent = `Đặt lịch với ${ph.name}`;
+
+    if (presetDate) document.getElementById('bookDate').value = presetDate;
+    if (presetSlot) document.getElementById('bookTimeSlot').value = presetSlot;
 
     const pkgs = [
       ...phItems(state.data.singlePackages, ph.id).map((p) => ({ ...p, g: 'Đơn' })),
@@ -581,8 +707,11 @@
         source: 'web'
       });
       if (res?.booking) {
-        state.data.bookings = state.data.bookings || [];
-        state.data.bookings.unshift(res.booking);
+        state.availability.push({
+          photographerId: ph.id,
+          date,
+          slot: classifySlot(timeSlot)
+        });
       }
 
       const summary = [
@@ -625,6 +754,7 @@
   async function init() {
     const res = await loadData();
     state.data = res.data;
+    state.availability = await loadAvailability(res.data.bookings || []);
     renderBrand();
     bindEvents();
 

@@ -112,6 +112,37 @@ def api_health():
     })
 
 
+def classify_slot(time_slot: str) -> str:
+    s = str(time_slot or "").lower()
+    if "cả ngày" in s or "full" in s:
+        return "all"
+    if "sáng" in s or "07:" in s or "08:" in s or "09:" in s or "10:" in s:
+        if "chiều" in s or "16:" in s or "17:" in s or "15:" in s:
+            return "all"
+        return "morning"
+    if "chiều" in s or "13:" in s or "14:" in s or "15:" in s or "16:" in s:
+        return "afternoon"
+    if "tối" in s or "18:" in s or "19:" in s or "20:" in s:
+        return "evening"
+    return "all"
+
+
+@app.get("/api/availability")
+def api_availability():
+    """Privacy-safe public schedule: ONLY returns photographerId, date, and coarse slot (no PII)."""
+    data = read_data()
+    out = []
+    for b in data.get("bookings") or []:
+        if b.get("status") == "Hủy" or not b.get("date"):
+            continue
+        out.append({
+            "photographerId": b.get("photographerId") or "",
+            "date": b.get("date"),
+            "slot": classify_slot(b.get("timeSlot")),
+        })
+    return jsonify({"availability": out})
+
+
 @app.get("/api/data")
 def api_get_data():
     return jsonify(read_data())
