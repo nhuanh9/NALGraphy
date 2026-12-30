@@ -2,15 +2,15 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quản Trị Admin — Màu Phim Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Quản Trị Thợ Ảnh — Màu Phim Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/styles.css" />
   <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 </head>
-<body>
+<body class="dir-body">
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- Login View -->
@@ -19,15 +19,15 @@
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
         <span class="brand-logo">MP</span>
         <div>
-          <h1 style="margin:0;font-size:1.3rem;font-weight:800;">Đăng nhập Quản Trị</h1>
-          <p style="margin:0;font-size:0.82rem;color:var(--text-muted);">Hỗ trợ tài khoản Admin chính &amp; nhiều Thợ ảnh</p>
+          <h1 style="margin:0;font-size:1.3rem;font-weight:800;">Đăng nhập Admin</h1>
+          <p style="margin:0;font-size:0.82rem;color:var(--text-muted);">Quản lý riêng từng thợ ảnh</p>
         </div>
       </div>
 
       <form id="loginForm" style="display:flex;flex-direction:column;gap:14px;">
         <div class="form-field">
           <label for="loginUser">Tài khoản</label>
-          <input type="text" id="loginUser" placeholder="admin hoặc username thợ ảnh" autocomplete="username" required />
+          <input type="text" id="loginUser" placeholder="admin hoặc username thợ" autocomplete="username" required />
         </div>
         <div class="form-field">
           <label for="loginPass">Mật khẩu</label>
@@ -36,68 +36,115 @@
         <p id="loginError" style="margin:0;color:#f87171;font-size:0.84rem;display:none;"></p>
         <button type="submit" class="btn-primary" style="width:100%;margin-top:4px;">
           <i data-lucide="log-in" width="17" height="17"></i>
-          <span>Vào trang quản trị</span>
+          <span>Đăng nhập</span>
         </button>
       </form>
 
-      <div style="margin-top:18px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border);font-size:0.78rem;color:var(--text-muted);line-height:1.55;">
-        <div><strong style="color:#fff;">Admin chính:</strong> <code>admin</code> / <code>admin</code> (quản lý tất cả)</div>
-        <div><strong style="color:#ff9cb0;">Thợ ảnh (Excel demo):</strong> <code>nal</code>, <code>giang</code>, <code>dieu</code>, <code>huyen</code> / <code>123456</code></div>
+      <div style="margin-top:16px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border);font-size:0.78rem;color:var(--text-muted);line-height:1.55;">
+        <div><strong style="color:#fff;">Admin:</strong> <code>admin</code> / <code>admin</code></div>
+        <div><strong style="color:#ff9cb0;">Thợ ảnh:</strong> <code>nal</code>, <code>giang</code>, <code>dieu</code>, <code>huyen</code> / <code>123456</code></div>
       </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);font-size:0.8rem;color:var(--text-subtle);">
+      <div style="margin-top:14px;text-align:center;font-size:0.82rem;">
         <a href="/" style="color:#ff9cb0;text-decoration:none;display:inline-flex;align-items:center;gap:5px;">
           <i data-lucide="arrow-left" width="14" height="14"></i>
-          <span>Về trang khách hàng</span>
+          <span>Về trang chọn thợ</span>
         </a>
-        <span>Đa tài khoản thợ ảnh</span>
       </div>
     </div>
   </section>
 
   <!-- Dashboard View -->
   <div id="dashboardView" class="admin-shell" style="display:none;">
-    <header class="admin-topbar">
-      <div class="admin-topbar-inner">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <a href="/" class="brand-mark" style="font-size:1rem;">
-            <span class="brand-logo" style="width:34px;height:34px;font-size:0.82rem;">MP</span>
-            <span>Admin Panel</span>
+    <header class="site-header slim-header">
+      <div class="container slim-nav-inner">
+        <div class="slim-left">
+          <button type="button" class="back-icon-btn" id="adminBackBtn" style="display:none;" aria-label="Quay lại danh sách thợ">
+            <i data-lucide="arrow-left" width="18" height="18"></i>
+          </button>
+          <a href="/admin" class="brand-mark" id="adminBrandLink" style="font-size:0.98rem;">
+            <span class="brand-logo slim-logo">MP</span>
+            <span id="adminHeaderTitle">Admin</span>
           </a>
-          <span class="role-chip" id="sessionRoleChip">Admin chính</span>
-          <span class="admin-status-pill" id="syncStatusPill">Đang kiểm tra kết nối...</span>
+          <span class="admin-dot-status" id="syncStatusDot" title="Trạng thái lưu"></span>
         </div>
 
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-          <button type="button" class="btn-sm" id="exportJsonBtn" title="Tải xuống file data.json">
-            <i data-lucide="download" width="14" height="14"></i>
-            <span>Xuất data.json</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="btn-sm" id="studioSettingsBtn" style="display:none;" title="Cài đặt tên web & Nhập/Xuất dữ liệu">
+            <i data-lucide="settings" width="14" height="14"></i>
+            <span class="hide-xs">Cài đặt</span>
           </button>
-          <label class="btn-sm" style="cursor:pointer;" id="importJsonLabel" title="Nhập file data.json để cập nhật toàn bộ dữ liệu">
-            <i data-lucide="upload" width="14" height="14"></i>
-            <span>Nhập data.json</span>
-            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
-          </label>
-          <a href="/" class="btn-sm" style="text-decoration:none;">
+          <a href="/" class="btn-sm" style="text-decoration:none;" title="Xem trang khách hàng">
             <i data-lucide="external-link" width="14" height="14"></i>
-            <span>Xem trang chủ</span>
+            <span class="hide-xs">Web</span>
           </a>
-          <button type="button" class="btn-sm danger" id="logoutBtn">
+          <button type="button" class="btn-sm danger" id="logoutBtn" title="Đăng xuất">
             <i data-lucide="log-out" width="14" height="14"></i>
-            <span>Đăng xuất</span>
           </button>
         </div>
       </div>
     </header>
 
-    <main class="admin-main">
-      <div class="admin-kpi-grid seven" id="adminKpiGrid"></div>
+    <main class="container dir-main" style="padding-bottom:48px;">
+      <!-- ADMIN VIEW 1: PHOTOGRAPHERS PICKER ONLY -->
+      <section id="adminPickerView" style="display:none;">
+        <div class="admin-picker-head">
+          <div>
+            <h1>Chọn thợ để quản lý</h1>
+            <p id="pickerSubtitle">Bấm vào từng thợ để sửa lịch chụp, bảng giá, ảnh mẫu, phụ kiện &amp; quyền lợi</p>
+          </div>
+          <button type="button" class="btn-primary" id="addPhotographerTopBtn" style="padding:10px 18px;font-size:0.88rem;">
+            <i data-lucide="user-plus" width="16" height="16"></i>
+            <span>Thêm thợ</span>
+          </button>
+        </div>
+        <div class="dir-grid" id="adminPhotographerGrid"></div>
+      </section>
 
-      <div id="adminScopeBarWrap"></div>
+      <!-- ADMIN VIEW 2: DEDICATED SINGLE-PHOTOGRAPHER WORKSPACE -->
+      <section id="adminWorkspaceView" style="display:none;">
+        <div class="ws-head-card" id="wsHeadCard"></div>
 
-      <div class="admin-tabs" role="tablist" id="adminTabsBar"></div>
+        <div class="ws-tabs-wrap">
+          <div class="ws-tabs" role="tablist" id="wsTabsBar">
+            <button type="button" class="detail-tab active" data-ws-tab="bookings">
+              <i data-lucide="calendar-check-2" width="15" height="15"></i>
+              <span>Lịch chụp</span>
+            </button>
+            <button type="button" class="detail-tab" data-ws-tab="prices">
+              <i data-lucide="badge-dollar-sign" width="15" height="15"></i>
+              <span>Bảng giá</span>
+            </button>
+            <button type="button" class="detail-tab" data-ws-tab="tones">
+              <i data-lucide="images" width="15" height="15"></i>
+              <span>Ảnh mẫu</span>
+            </button>
+            <button type="button" class="detail-tab" data-ws-tab="addons">
+              <i data-lucide="package-plus" width="15" height="15"></i>
+              <span>Phụ kiện</span>
+            </button>
+            <button type="button" class="detail-tab" data-ws-tab="benefits">
+              <i data-lucide="shield-check" width="15" height="15"></i>
+              <span>Quyền lợi</span>
+            </button>
+            <button type="button" class="detail-tab" data-ws-tab="profile">
+              <i data-lucide="user-cog" width="15" height="15"></i>
+              <span>Hồ sơ</span>
+            </button>
+          </div>
+        </div>
 
-      <div id="adminTabContent"></div>
+        <div id="wsTabContent"></div>
+      </section>
+
+      <!-- ADMIN VIEW 3: OPTIONAL STUDIO SETTINGS / IMPORT-EXPORT -->
+      <section id="adminSettingsView" style="display:none;">
+        <button type="button" class="detail-back-link" id="settingsBackBtn">
+          <i data-lucide="chevron-left" width="17" height="17"></i>
+          <span>Quay lại danh sách thợ</span>
+        </button>
+        <div id="settingsContent"></div>
+      </section>
     </main>
   </div>
 
@@ -117,7 +164,7 @@
             <button type="button" class="btn-secondary" id="cancelCrudBtn">Hủy</button>
             <button type="submit" class="btn-primary">
               <i data-lucide="save" width="16" height="16"></i>
-              <span>Lưu thay đổi</span>
+              <span>Lưu</span>
             </button>
           </div>
         </form>
