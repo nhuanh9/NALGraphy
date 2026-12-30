@@ -550,18 +550,26 @@
       }
     `;
 
-    const handleMultiUpload = async (fileList) => {
-      const files = Array.from(fileList || []);
+    const handleMultiUpload = async (inputEl) => {
+      const files = Array.from(inputEl?.files || []);
+      if (inputEl) inputEl.value = '';
       if (!files.length) return;
-      showToast(`Đang tải ${files.length} ảnh...`, 'info');
+
+      // Capture target photographer & album BEFORE any await so switching tabs/albums mid-upload never misplaces photos
+      const targetPhId = ph.id;
+      const targetAlbumId = currentAlbum ? currentAlbum.id : '';
+      const targetAlbumLabel = currentAlbum ? ` vào album "${currentAlbum.name}"` : '';
+
+      showToast(`Đang tải ${files.length} ảnh${targetAlbumLabel}...`, 'info');
       let okCount = 0;
       for (const f of files) {
         try {
           const out = await uploadImage(f);
+          if (!Array.isArray(state.data.samplePhotos)) state.data.samplePhotos = [];
           state.data.samplePhotos.push({
             id: uid('mau'),
-            photographerId: ph.id,
-            albumId: state.selectedAlbumId || '',
+            photographerId: targetPhId,
+            albumId: targetAlbumId,
             image: out.url
           });
           okCount += 1;
@@ -569,7 +577,7 @@
           showToast(`Lỗi ${f.name}: ${err.message}`, 'error');
         }
       }
-      if (okCount > 0) await persist(`Đã thêm ${okCount} ảnh`);
+      if (okCount > 0) await persist(`Đã thêm ${okCount} ảnh${targetAlbumLabel}`);
     };
 
     wrap.querySelectorAll('[data-admin-album]').forEach((btn) => {
@@ -602,13 +610,17 @@
       state.selectedAlbumId = '';
       await persist('Đã xóa album');
     });
-    document.getElementById('multiSampleUpload')?.addEventListener('change', (e) => handleMultiUpload(e.target.files));
-    document.getElementById('emptySampleUpload')?.addEventListener('change', (e) => handleMultiUpload(e.target.files));
+    document.getElementById('multiSampleUpload')?.addEventListener('change', (e) => handleMultiUpload(e.target));
+    document.getElementById('emptySampleUpload')?.addEventListener('change', (e) => handleMultiUpload(e.target));
     document.getElementById('addSampleUrlBtn')?.addEventListener('click', async () => {
-      const url = prompt('Dán URL ảnh mẫu:');
+      const targetPhId = ph.id;
+      const targetAlbumId = currentAlbum ? currentAlbum.id : '';
+      const targetAlbumLabel = currentAlbum ? ` vào album "${currentAlbum.name}"` : '';
+      const url = prompt(`Dán URL ảnh mẫu${targetAlbumLabel}:`);
       if (!url || !url.trim()) return;
-      state.data.samplePhotos.push({ id: uid('mau'), photographerId: ph.id, albumId: state.selectedAlbumId || '', image: url.trim() });
-      await persist('Đã thêm ảnh mẫu');
+      if (!Array.isArray(state.data.samplePhotos)) state.data.samplePhotos = [];
+      state.data.samplePhotos.push({ id: uid('mau'), photographerId: targetPhId, albumId: targetAlbumId, image: url.trim() });
+      await persist(`Đã thêm ảnh mẫu${targetAlbumLabel}`);
     });
     wrap.querySelectorAll('[data-move-sample]').forEach((btn) => {
       btn.addEventListener('click', () => openCrudModal('move-sample', btn.dataset.moveSample));
