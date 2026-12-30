@@ -510,12 +510,6 @@
         document.getElementById(btn.dataset.closeModal).classList.remove('open');
       });
     });
-    document.querySelectorAll('.modal-backdrop').forEach((bd) => {
-      bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
-    });
 
     document.getElementById('bookPackage').addEventListener('change', renderBookingSummary);
     document.getElementById('bookTone').addEventListener('change', renderBookingSummary);

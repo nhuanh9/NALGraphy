@@ -1125,7 +1125,6 @@
 
     document.getElementById('closeCrudModal').addEventListener('click', closeCrudModal);
     document.getElementById('cancelCrudBtn').addEventListener('click', closeCrudModal);
-    document.getElementById('crudModal').addEventListener('click', (e) => { if (e.target.id === 'crudModal') closeCrudModal(); });
     document.getElementById('crudForm').addEventListener('submit', handleCrudSubmit);
   }
 
