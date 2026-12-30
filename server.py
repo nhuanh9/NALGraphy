@@ -184,7 +184,10 @@ def api_git_update():
     if event != "push":
         return jsonify({"ok": True, "skipped": True, "reason": f"Bỏ qua event '{event}'"})
 
-    payload = request.get_json(silent=True) or {}
+    try:
+        payload = json.loads(raw_body.decode("utf-8")) if raw_body else {}
+    except Exception:
+        payload = {}
     target_branch = os.environ.get("DEPLOY_BRANCH", "main").strip() or "main"
     ref = str(payload.get("ref") or "")
     if ref and ref != f"refs/heads/{target_branch}":
