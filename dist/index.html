@@ -55,14 +55,18 @@
 
       <!-- Sticky Detail Tabs -->
       <div class="detail-tabs-wrap">
-        <div class="detail-tabs" role="tablist" aria-label="Chi tiết thợ ảnh">
+        <div class="detail-tabs detail-tabs-five" role="tablist" aria-label="Chi tiết thợ ảnh">
           <button type="button" class="detail-tab active" data-detail-tab="prices" role="tab">
             <i data-lucide="badge-dollar-sign" width="15" height="15"></i>
             <span>Bảng giá</span>
           </button>
-          <button type="button" class="detail-tab" data-detail-tab="photos" role="tab">
+          <button type="button" class="detail-tab" data-detail-tab="samples" role="tab">
             <i data-lucide="images" width="15" height="15"></i>
             <span>Ảnh mẫu</span>
+          </button>
+          <button type="button" class="detail-tab" data-detail-tab="photos" role="tab">
+            <i data-lucide="palette" width="15" height="15"></i>
+            <span>Màu ảnh</span>
           </button>
           <button type="button" class="detail-tab" data-detail-tab="addons" role="tab">
             <i data-lucide="package-plus" width="15" height="15"></i>
@@ -91,6 +95,25 @@
         <span id="detailBookBtnText">Đặt lịch</span>
         <span class="dock-badge" id="detailAddonBadge" style="display:none;">0</span>
       </button>
+    </div>
+  </div>
+
+  <!-- Clean Full-Size Sample Photo Lightbox -->
+  <div class="modal-backdrop" id="sampleModal" role="dialog" aria-modal="true" aria-labelledby="sampleModalTitle">
+    <div class="modal-dialog wide">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h3 id="sampleModalTitle">Ảnh mẫu</h3>
+          <span class="tone-pill neutral" id="sampleModalCat">Portfolio</span>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="sampleModal" aria-label="Đóng">
+          <i data-lucide="x" width="18" height="18"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <img id="sampleModalImg" src="" alt="Ảnh mẫu" style="width:100%;max-height:70vh;object-fit:contain;border-radius:14px;background:#0a0a0d;display:block;margin-bottom:12px;" />
+        <p id="sampleModalNote" style="color:var(--text-muted);margin:0;font-size:0.9rem;"></p>
+      </div>
     </div>
   </div>
 

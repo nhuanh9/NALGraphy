@@ -4,7 +4,8 @@
   const state = {
     data: null,
     selectedPhId: '',       // '' = Directory View, else Detail View
-    detailTab: 'prices',    // 'prices' | 'photos' | 'addons' | 'benefits'
+    detailTab: 'prices',    // 'prices' | 'samples' | 'photos' | 'addons' | 'benefits'
+    sampleCategory: 'Tất cả',
     pricingSubTab: 'single', // 'single' | 'group'
     selectedPackageId: '',
     selectedAddonIds: new Set(),
@@ -124,14 +125,15 @@
     }
 
     grid.innerHTML = list.map((p) => {
+      const sampleList = phItems(state.data.samplePhotos, p.id);
       const tones = phItems(state.data.colorTones, p.id);
       const pkgCount = phItems(state.data.singlePackages, p.id).length + phItems(state.data.groupPackages, p.id).length;
       const addonCount = phItems(state.data.addons, p.id).length;
       const mp = minPrice(p.id);
 
-      const samples = tones.slice(0, 2).map((t) =>
-        `<img src="${escapeHtml(t.imageAfter)}" alt="${escapeHtml(t.name)}" loading="lazy" />`
-      ).join('');
+      const previewImgs = sampleList.length
+        ? sampleList.slice(0, 2).map((s) => `<img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.title)}" loading="lazy" />`).join('')
+        : tones.slice(0, 2).map((t) => `<img src="${escapeHtml(t.imageAfter)}" alt="${escapeHtml(t.name)}" loading="lazy" />`).join('');
 
       return `
         <button type="button" class="dir-card" data-open-ph="${escapeHtml(p.id)}">
@@ -146,13 +148,13 @@
 
           <div class="dir-card-meta-row">
             <span class="dir-card-price">${mp !== null ? `Từ ${formatVND(mp)}` : 'Liên hệ báo giá'}</span>
-            <span class="dir-card-counts">${tones.length} ảnh · ${pkgCount} gói · ${addonCount} phụ kiện</span>
+            <span class="dir-card-counts">${sampleList.length} ảnh mẫu · ${tones.length} màu · ${pkgCount} gói</span>
           </div>
 
-          ${samples ? `<div class="dir-card-samples">${samples}</div>` : ''}
+          ${previewImgs ? `<div class="dir-card-samples">${previewImgs}</div>` : ''}
 
           <div class="dir-card-cta">
-            <span>Xem giá &amp; ảnh mẫu</span>
+            <span>Xem giá, ảnh mẫu &amp; màu</span>
             <i data-lucide="arrow-right" width="16" height="16"></i>
           </div>
         </button>
@@ -265,6 +267,43 @@
       wrap.querySelectorAll('[data-book-pkg]').forEach((btn) => {
         btn.addEventListener('click', () => openBookingModal({ packageId: btn.dataset.bookPkg }));
       });
+    } else if (state.detailTab === 'samples') {
+      const allSamples = phItems(state.data.samplePhotos, ph.id);
+      const cats = ['Tất cả', ...new Set(allSamples.map((s) => s.category).filter(Boolean))];
+      if (!cats.includes(state.sampleCategory)) state.sampleCategory = 'Tất cả';
+      const filtered = state.sampleCategory === 'Tất cả'
+        ? allSamples
+        : allSamples.filter((s) => s.category === state.sampleCategory);
+
+      wrap.innerHTML = allSamples.length
+        ? `
+          <div class="filter-scroll-wrap" style="margin-bottom:10px;">
+            <div class="filter-bar" style="justify-content:flex-start;margin-bottom:0;">
+              ${cats.map((c) => `<button type="button" class="filter-chip ${c === state.sampleCategory ? 'active' : ''}" data-scat="${escapeHtml(c)}" style="padding:6px 12px;font-size:0.78rem;">${escapeHtml(c)}</button>`).join('')}
+            </div>
+          </div>
+          <div class="detail-photos-grid">${filtered.map((s) => `
+            <article class="tone-card" data-open-sample="${escapeHtml(s.id)}">
+              <div class="tone-media" style="aspect-ratio:3/4;">
+                <img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.title)}" loading="lazy" />
+                <div class="tone-media-top">
+                  <span class="tone-pill" style="background:rgba(12,12,15,0.76);font-size:0.66rem;">${escapeHtml(s.category || 'Portfolio')}</span>
+                </div>
+              </div>
+              <div class="tone-body" style="padding:10px 12px;">
+                <h4 style="margin:0 0 3px;font-size:0.88rem;">${escapeHtml(s.title)}</h4>
+                ${s.note ? `<p style="margin:0;font-size:0.74rem;">${escapeHtml(s.note)}</p>` : ''}
+              </div>
+            </article>
+          `).join('')}</div>`
+        : `<div style="text-align:center;color:var(--text-muted);padding:34px;">Thợ ảnh chưa đăng ảnh mẫu.</div>`;
+
+      wrap.querySelectorAll('[data-scat]').forEach((btn) => {
+        btn.addEventListener('click', () => { state.sampleCategory = btn.dataset.scat; renderDetailContent(); });
+      });
+      wrap.querySelectorAll('[data-open-sample]').forEach((card) => {
+        card.addEventListener('click', () => openSampleModal(card.dataset.openSample));
+      });
     } else if (state.detailTab === 'photos') {
       const tones = phItems(state.data.colorTones, ph.id);
       wrap.innerHTML = tones.length
@@ -273,7 +312,7 @@
               <div class="tone-media" style="aspect-ratio:3/4;">
                 <img src="${escapeHtml(t.imageAfter)}" alt="${escapeHtml(t.name)}" loading="lazy" />
                 <div class="tone-media-top">
-                  <span class="tone-pill" style="background:rgba(12,12,15,0.76);font-size:0.66rem;">${escapeHtml(t.category || 'Tone')}</span>
+                  <span class="tone-pill" style="background:rgba(12,12,15,0.76);font-size:0.66rem;">Before / After</span>
                   ${t.badge ? `<span class="tone-pill" style="background:var(--accent-grad);color:#fff;border:none;font-size:0.66rem;">${escapeHtml(t.badge)}</span>` : ''}
                 </div>
               </div>
@@ -283,7 +322,7 @@
               </div>
             </article>
           `).join('')}</div>`
-        : `<div style="text-align:center;color:var(--text-muted);padding:34px;">Thợ ảnh chưa đăng ảnh mẫu.</div>`;
+        : `<div style="text-align:center;color:var(--text-muted);padding:34px;">Thợ ảnh chưa cấu hình tone màu.</div>`;
 
       wrap.querySelectorAll('[data-open-tone]').forEach((card) => {
         card.addEventListener('click', () => openToneModal(card.dataset.openTone));
@@ -364,6 +403,17 @@
       txt.textContent = `Đặt lịch với ${ph.name}`;
       badge.style.display = 'none';
     }
+  }
+
+  function openSampleModal(sampleId) {
+    const s = (state.data.samplePhotos || []).find((x) => x.id === sampleId);
+    if (!s) return;
+    document.getElementById('sampleModalTitle').textContent = s.title || 'Ảnh mẫu';
+    document.getElementById('sampleModalCat').textContent = s.category || 'Portfolio';
+    document.getElementById('sampleModalImg').src = s.image || '';
+    document.getElementById('sampleModalNote').textContent = s.note || '';
+    document.getElementById('sampleModal').classList.add('open');
+    refreshIcons();
   }
 
   function openToneModal(toneId) {

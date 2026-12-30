@@ -11,7 +11,7 @@
     session: null,           // { role: 'superadmin' | 'photographer', photographerId?: string, name: string }
     view: 'picker',          // 'picker' | 'workspace' | 'settings'
     selectedPhId: '',
-    wsTab: 'bookings',       // 'bookings' | 'prices' | 'tones' | 'addons' | 'benefits' | 'profile'
+    wsTab: 'bookings',       // 'bookings' | 'prices' | 'samples' | 'tones' | 'addons' | 'benefits' | 'profile'
     pricingSubTab: 'single', // 'single' | 'group'
     bookingStatusFilter: 'Tất cả',
     bookingMonthFilter: 'upcoming',
@@ -150,6 +150,7 @@
     const grid = document.getElementById('adminPhotographerGrid');
     grid.innerHTML = list.map((p) => {
       const cBook = (state.data.bookings || []).filter((x) => x.photographerId === p.id && x.status !== 'Hủy' && x.status !== 'Bận').length;
+      const cSample = (state.data.samplePhotos || []).filter((x) => x.photographerId === p.id).length;
       const cTone = (state.data.colorTones || []).filter((x) => x.photographerId === p.id).length;
       const cPkg = (state.data.singlePackages || []).filter((x) => x.photographerId === p.id).length
         + (state.data.groupPackages || []).filter((x) => x.photographerId === p.id).length;
@@ -169,7 +170,8 @@
           <div class="admin-ph-stats">
             <span class="tone-pill">${cBook} lịch</span>
             <span class="tone-pill neutral">${cPkg} gói</span>
-            <span class="tone-pill neutral">${cTone} ảnh</span>
+            <span class="tone-pill neutral">${cSample} ảnh mẫu</span>
+            <span class="tone-pill neutral">${cTone} màu</span>
             <span class="tone-pill neutral">${cAddon} phụ kiện</span>
           </div>
 
@@ -246,6 +248,7 @@
     const wrap = document.getElementById('wsTabContent');
     if (state.wsTab === 'bookings') renderWsBookings(wrap, ph);
     else if (state.wsTab === 'prices') renderWsPrices(wrap, ph);
+    else if (state.wsTab === 'samples') renderWsSamples(wrap, ph);
     else if (state.wsTab === 'tones') renderWsTones(wrap, ph);
     else if (state.wsTab === 'addons') renderWsAddons(wrap, ph);
     else if (state.wsTab === 'benefits') renderWsBenefits(wrap, ph);
@@ -471,27 +474,63 @@
     bindCrudButtons(type);
   }
 
-  function renderWsTones(wrap, ph) {
-    const list = phItems(state.data.colorTones || []);
+  function renderWsSamples(wrap, ph) {
+    const list = phItems(state.data.samplePhotos || []);
     wrap.innerHTML = `
       <div class="ws-section-head">
         <h2>Ảnh mẫu (${list.length})</h2>
         <button type="button" class="btn-primary" id="addBtn" style="padding:8px 14px;font-size:0.84rem;">
           <i data-lucide="plus" width="15" height="15"></i>
-          <span>Thêm ảnh</span>
+          <span>Thêm ảnh mẫu</span>
+        </button>
+      </div>
+      <div class="ws-photos-grid">
+        ${list.length ? list.map((s) => `
+          <div class="admin-item-card" style="padding:10px;gap:8px;">
+            <img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.title)}" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;" />
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="tone-pill neutral" style="font-size:0.66rem;padding:2px 8px;">${escapeHtml(s.category || 'Portfolio')}</span>
+            </div>
+            <div style="font-size:0.86rem;font-weight:700;">${escapeHtml(s.title)}</div>
+            ${s.note ? `<div style="font-size:0.74rem;color:var(--text-muted);">${escapeHtml(s.note)}</div>` : ''}
+            <div style="display:flex;gap:6px;margin-top:auto;">
+              <button type="button" class="btn-sm" style="flex:1;justify-content:center;" data-edit="${escapeHtml(s.id)}">Sửa</button>
+              <button type="button" class="btn-sm danger" data-del="${escapeHtml(s.id)}"><i data-lucide="trash-2" width="13" height="13"></i></button>
+            </div>
+          </div>
+        `).join('') : `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:28px;">Chưa có ảnh mẫu nào. Bấm "Thêm ảnh mẫu" để đăng!</div>`}
+      </div>
+    `;
+    bindCrudButtons('samples');
+  }
+
+  function renderWsTones(wrap, ph) {
+    const list = phItems(state.data.colorTones || []);
+    wrap.innerHTML = `
+      <div class="ws-section-head">
+        <h2>Màu ảnh Before / After (${list.length})</h2>
+        <button type="button" class="btn-primary" id="addBtn" style="padding:8px 14px;font-size:0.84rem;">
+          <i data-lucide="plus" width="15" height="15"></i>
+          <span>Thêm màu ảnh</span>
         </button>
       </div>
       <div class="ws-photos-grid">
         ${list.length ? list.map((t) => `
           <div class="admin-item-card" style="padding:10px;gap:8px;">
-            <img src="${escapeHtml(t.imageAfter)}" alt="${escapeHtml(t.name)}" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;" />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;border-radius:10px;overflow:hidden;">
+              <img src="${escapeHtml(t.imageBefore || t.imageAfter)}" alt="Trước" style="width:100%;aspect-ratio:3/4;object-fit:cover;" />
+              <img src="${escapeHtml(t.imageAfter)}" alt="Sau" style="width:100%;aspect-ratio:3/4;object-fit:cover;" />
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="tone-pill" style="font-size:0.66rem;padding:2px 8px;">${escapeHtml(t.category || 'Tone')}</span>
+            </div>
             <div style="font-size:0.86rem;font-weight:700;">${escapeHtml(t.name)}</div>
-            <div style="display:flex;gap:6px;">
+            <div style="display:flex;gap:6px;margin-top:auto;">
               <button type="button" class="btn-sm" style="flex:1;justify-content:center;" data-edit="${escapeHtml(t.id)}">Sửa</button>
               <button type="button" class="btn-sm danger" data-del="${escapeHtml(t.id)}"><i data-lucide="trash-2" width="13" height="13"></i></button>
             </div>
           </div>
-        `).join('') : `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:28px;">Chưa có ảnh mẫu nào.</div>`}
+        `).join('') : `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:28px;">Chưa có tone màu nào.</div>`}
       </div>
     `;
     bindCrudButtons('tones');
@@ -679,6 +718,7 @@
   function listRef(type) {
     if (type === 'photographers') return state.data.photographers;
     if (type === 'bookings') return (state.data.bookings = state.data.bookings || []);
+    if (type === 'samples') return (state.data.samplePhotos = state.data.samplePhotos || []);
     if (type === 'single') return state.data.singlePackages;
     if (type === 'group') return state.data.groupPackages;
     if (type === 'addons') return state.data.addons;
@@ -755,8 +795,29 @@
         <div class="form-field full"><label>Mô tả ngắn</label><input name="target" value="${escapeHtml(item?.target || '')}" /></div>
         <div class="form-field full"><label>Quyền lợi (mỗi dòng 1 ý)</label><textarea name="perks" rows="4">${escapeHtml((item?.perks || []).join('\n'))}</textarea></div>
       `;
-    } else if (type === 'tones') {
+    } else if (type === 'samples') {
       titleEl.textContent = item ? 'Sửa ảnh mẫu' : 'Thêm ảnh mẫu';
+      fieldsEl.innerHTML = `
+        <div class="form-field"><label>Tiêu đề / Concept *</label><input name="title" value="${escapeHtml(item?.title || '')}" placeholder="VD: Kỷ yếu sân trường nắng chiều" required /></div>
+        <div class="form-field"><label>Danh mục</label><input name="category" value="${escapeHtml(item?.category || 'Chân dung')}" placeholder="Kỷ yếu, Áo dài, Chân dung, Sự kiện..." /></div>
+        <div class="form-field full">
+          <label>Ảnh mẫu *</label>
+          <div style="display:flex;gap:8px;">
+            <input name="image" id="modalSampleInput" value="${escapeHtml(item?.image || '')}" required style="flex:1;" />
+            <label class="btn-sm" style="cursor:pointer;">Upload<input type="file" id="modalSampleFile" accept="image/*" style="display:none;" /></label>
+          </div>
+        </div>
+        <div class="form-field full"><label>Ghi chú ngắn</label><input name="note" value="${escapeHtml(item?.note || '')}" placeholder="Địa điểm, trang phục, ánh sáng..." /></div>
+      `;
+      setTimeout(() => {
+        document.getElementById('modalSampleFile')?.addEventListener('change', async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          try { const out = await uploadImage(f); document.getElementById('modalSampleInput').value = out.url; showToast(`Upload OK (${out.info})`, 'success'); } catch (err) { showToast(err.message, 'error'); }
+        });
+      }, 20);
+    } else if (type === 'tones') {
+      titleEl.textContent = item ? 'Sửa màu ảnh' : 'Thêm màu ảnh (Before / After)';
       fieldsEl.innerHTML = `
         <div class="form-field"><label>Tên màu / ảnh *</label><input name="name" value="${escapeHtml(item?.name || '')}" required /></div>
         <div class="form-field"><label>Danh mục</label><input name="category" value="${escapeHtml(item?.category || 'Film / Retro')}" /></div>
@@ -867,6 +928,15 @@
         note: fd.get('note').trim(),
         source: old?.source || 'admin',
         createdAt: old?.createdAt || new Date().toISOString()
+      };
+    } else if (type === 'samples') {
+      rec = {
+        id: id || uid('mau'),
+        photographerId: phId,
+        title: fd.get('title').trim(),
+        category: fd.get('category').trim() || 'Chân dung',
+        image: fd.get('image').trim(),
+        note: fd.get('note').trim()
       };
     } else if (type === 'single' || type === 'group') {
       const old = id ? arr.find((x) => x.id === id) : null;

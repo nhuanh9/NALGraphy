@@ -7575,5 +7575,79 @@
     "endpoint": "",
     "apiKey": "",
     "tableName": "portfolio_state"
-  }
+  },
+  "samplePhotos": [
+    {
+      "id": "mau-nal-1",
+      "photographerId": "th-nal",
+      "title": "Kỷ yếu tung mũ sân trường",
+      "category": "Kỷ yếu",
+      "image": "assets/images/hero_graduation.webp",
+      "note": "Ánh sáng trời trong, bắt khoảnh khắc tự nhiên"
+    },
+    {
+      "id": "mau-nal-2",
+      "photographerId": "th-nal",
+      "title": "Blazer Editorial phố hiện đại",
+      "category": "Editorial",
+      "image": "assets/images/tone_classic_chrome.webp",
+      "note": "Outfit vest đen tối giản, bố cục kiến trúc"
+    },
+    {
+      "id": "mau-nal-3",
+      "photographerId": "th-nal",
+      "title": "Blue Hour phố đêm",
+      "category": "Chân dung",
+      "image": "assets/images/tone_leica.webp",
+      "note": "Chụp giờ xanh với ánh đèn bokeh tự nhiên"
+    },
+    {
+      "id": "mau-giang-1",
+      "photographerId": "th-giang",
+      "title": "Áo dài đỏ & hoa ly",
+      "category": "Áo dài",
+      "image": "assets/images/tone_trang_hong.webp",
+      "note": "Concept truyền thống trẻ trung"
+    },
+    {
+      "id": "mau-giang-2",
+      "photographerId": "th-giang",
+      "title": "Nắng chiều cánh đồng cỏ",
+      "category": "Chân dung",
+      "image": "assets/images/tone_film_am.webp",
+      "note": "Ngược sáng Golden Hour ấm áp"
+    },
+    {
+      "id": "mau-dieu-1",
+      "photographerId": "th-dieu",
+      "title": "Cà phê phố chiều thu",
+      "category": "Chân dung",
+      "image": "assets/images/tone_classic_neg.webp",
+      "note": "Bối cảnh quán cà phê mộc, cảm xúc tự sự"
+    },
+    {
+      "id": "mau-dieu-2",
+      "photographerId": "th-dieu",
+      "title": "Prom đêm & pháo sáng",
+      "category": "Sự kiện",
+      "image": "assets/images/event_prom.webp",
+      "note": "Đánh flash trực diện rực rỡ tiệc đêm"
+    },
+    {
+      "id": "mau-huyen-1",
+      "photographerId": "th-huyen",
+      "title": "Chân dung áo dài ngoại cảnh",
+      "category": "Áo dài",
+      "image": "assets/images/tone_trang_hong.webp",
+      "note": "Tạo dáng nhẹ nhàng, nụ cười tự nhiên"
+    },
+    {
+      "id": "mau-huyen-2",
+      "photographerId": "th-huyen",
+      "title": "Tiệc sinh nhật / Prom bạn thân",
+      "category": "Sự kiện",
+      "image": "assets/images/event_prom.webp",
+      "note": "Khoảnh khắc nhóm năng động buổi tối"
+    }
+  ]
 }

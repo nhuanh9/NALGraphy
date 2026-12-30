@@ -39,6 +39,7 @@
       footerNote: 'Đặt lịch trước 7–14 ngày để giữ slot giờ đẹp và ưu đãi phụ kiện miễn phí.'
     },
     photographers: [],
+    samplePhotos: [],
     colorTones: [],
     benefits: [],
     singlePackages: [],
@@ -83,6 +84,7 @@
       updatedAt: raw.updatedAt || new Date().toISOString(),
       contact: { ...DEFAULT_DATA.contact, ...(raw.contact || {}) },
       photographers: Array.isArray(raw.photographers) ? raw.photographers : [],
+      samplePhotos: Array.isArray(raw.samplePhotos) ? raw.samplePhotos : [],
       colorTones: Array.isArray(raw.colorTones) ? raw.colorTones : [],
       benefits: Array.isArray(raw.benefits) ? raw.benefits : [],
       singlePackages: Array.isArray(raw.singlePackages) ? raw.singlePackages : [],

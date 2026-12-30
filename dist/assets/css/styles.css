@@ -3126,13 +3126,17 @@ body {
 
 .ws-tabs {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 5px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: 15px;
   padding: 5px;
-  min-width: 500px;
+  min-width: 600px;
+}
+
+.detail-tabs.detail-tabs-five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .ws-section-head {
@@ -3166,7 +3170,7 @@ body {
   .hide-xs { display: none; }
   .ws-card-grid { grid-template-columns: 1fr; }
   .ws-photos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-  .ws-tabs { min-width: 460px; }
+  .ws-tabs { min-width: 560px; }
   .ws-tabs .detail-tab {
     flex-direction: row;
     font-size: 0.76rem;
