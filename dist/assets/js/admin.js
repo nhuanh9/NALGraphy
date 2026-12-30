@@ -479,29 +479,77 @@
     wrap.innerHTML = `
       <div class="ws-section-head">
         <h2>Ảnh mẫu (${list.length})</h2>
-        <button type="button" class="btn-primary" id="addBtn" style="padding:8px 14px;font-size:0.84rem;">
-          <i data-lucide="plus" width="15" height="15"></i>
-          <span>Thêm ảnh mẫu</span>
-        </button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-sm" id="addSampleUrlBtn">
+            <i data-lucide="link" width="14" height="14"></i>
+            <span>Dán URL</span>
+          </button>
+          <label class="btn-primary" style="padding:8px 14px;font-size:0.84rem;cursor:pointer;">
+            <i data-lucide="upload" width="15" height="15"></i>
+            <span>Upload ảnh (chọn nhiều)</span>
+            <input type="file" id="multiSampleUpload" accept="image/*" multiple style="display:none;" />
+          </label>
+        </div>
       </div>
-      <div class="ws-photos-grid">
-        ${list.length ? list.map((s) => `
-          <div class="admin-item-card" style="padding:10px;gap:8px;">
-            <img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.title)}" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;" />
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <span class="tone-pill neutral" style="font-size:0.66rem;padding:2px 8px;">${escapeHtml(s.category || 'Portfolio')}</span>
+
+      ${list.length
+        ? `<div class="masonry-grid">${list.map((s) => `
+            <div class="masonry-item" style="cursor:default;">
+              <img src="${escapeHtml(s.image)}" alt="Ảnh mẫu" decoding="async" />
+              <button type="button" class="masonry-del-btn" data-del-sample="${escapeHtml(s.id)}" title="Xóa ảnh" aria-label="Xóa ảnh">
+                <i data-lucide="x" width="15" height="15"></i>
+              </button>
             </div>
-            <div style="font-size:0.86rem;font-weight:700;">${escapeHtml(s.title)}</div>
-            ${s.note ? `<div style="font-size:0.74rem;color:var(--text-muted);">${escapeHtml(s.note)}</div>` : ''}
-            <div style="display:flex;gap:6px;margin-top:auto;">
-              <button type="button" class="btn-sm" style="flex:1;justify-content:center;" data-edit="${escapeHtml(s.id)}">Sửa</button>
-              <button type="button" class="btn-sm danger" data-del="${escapeHtml(s.id)}"><i data-lucide="trash-2" width="13" height="13"></i></button>
-            </div>
-          </div>
-        `).join('') : `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:28px;">Chưa có ảnh mẫu nào. Bấm "Thêm ảnh mẫu" để đăng!</div>`}
-      </div>
+          `).join('')}</div>`
+        : `<label style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:42px 20px;border:2px dashed var(--border-strong);border-radius:18px;color:var(--text-muted);cursor:pointer;text-align:center;">
+             <i data-lucide="image-plus" width="28" height="28" style="color:var(--pink);"></i>
+             <span style="font-weight:700;color:#fff;">Chạm để chọn &amp; upload ảnh mẫu</span>
+             <span style="font-size:0.8rem;">Không cần nhập text — tự giữ nguyên tỷ lệ ảnh</span>
+             <input type="file" id="emptySampleUpload" accept="image/*" multiple style="display:none;" />
+           </label>`
+      }
     `;
-    bindCrudButtons('samples');
+
+    const handleMultiUpload = async (fileList) => {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      if (!Array.isArray(state.data.samplePhotos)) state.data.samplePhotos = [];
+      showToast(`Đang tải ${files.length} ảnh...`, 'info');
+      let okCount = 0;
+      for (const f of files) {
+        try {
+          const out = await uploadImage(f);
+          state.data.samplePhotos.push({
+            id: uid('mau'),
+            photographerId: ph.id,
+            image: out.url
+          });
+          okCount += 1;
+        } catch (err) {
+          showToast(`Lỗi ${f.name}: ${err.message}`, 'error');
+        }
+      }
+      if (okCount > 0) {
+        await persist(`Đã thêm ${okCount} ảnh mẫu`);
+      }
+    };
+
+    document.getElementById('multiSampleUpload')?.addEventListener('change', (e) => handleMultiUpload(e.target.files));
+    document.getElementById('emptySampleUpload')?.addEventListener('change', (e) => handleMultiUpload(e.target.files));
+    document.getElementById('addSampleUrlBtn')?.addEventListener('click', async () => {
+      const url = prompt('Dán URL ảnh mẫu:');
+      if (!url || !url.trim()) return;
+      if (!Array.isArray(state.data.samplePhotos)) state.data.samplePhotos = [];
+      state.data.samplePhotos.push({ id: uid('mau'), photographerId: ph.id, image: url.trim() });
+      await persist('Đã thêm ảnh mẫu');
+    });
+    wrap.querySelectorAll('[data-del-sample]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Xóa ảnh mẫu này?')) return;
+        state.data.samplePhotos = (state.data.samplePhotos || []).filter((x) => x.id !== btn.dataset.delSample);
+        await persist('Đã xóa ảnh');
+      });
+    });
   }
 
   function renderWsTones(wrap, ph) {

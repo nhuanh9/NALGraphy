@@ -3178,6 +3178,115 @@ body {
   }
 }
 
+/* ===== PINTEREST MASONRY PURE PHOTO GALLERY (ZERO TEXT, NATURAL ASPECT RATIO) ===== */
+.masonry-grid {
+  column-count: 3;
+  column-gap: 12px;
+}
+
+@media (max-width: 720px) {
+  .masonry-grid {
+    column-count: 2;
+    column-gap: 8px;
+  }
+}
+
+.masonry-item {
+  position: relative;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0;
+  width: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .masonry-item {
+    margin-bottom: 8px;
+    border-radius: 12px;
+  }
+}
+
+.masonry-item img {
+  width: 100%;
+  height: auto;
+  min-height: 1px;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.masonry-item:hover img {
+  transform: scale(1.03);
+}
+
+.masonry-del-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(12, 12, 16, 0.8);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.masonry-del-btn:hover {
+  background: rgba(239, 68, 68, 0.9);
+  border-color: transparent;
+}
+
+.pure-lightbox {
+  position: relative;
+  max-width: 94vw;
+  max-height: 92vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pure-lightbox img {
+  max-width: 94vw;
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  display: block;
+}
+
+.pure-lightbox-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(14, 14, 18, 0.85);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 65;
+}
+
+.pure-lightbox-close:hover {
+  border-color: var(--pink);
+  color: #ff9cb0;
+}
+
 /* Responsive */
 @media (max-width: 1024px) {
   .hero-grid, .ba-stage { grid-template-columns: 1fr; }

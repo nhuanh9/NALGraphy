@@ -269,38 +269,14 @@
       });
     } else if (state.detailTab === 'samples') {
       const allSamples = phItems(state.data.samplePhotos, ph.id);
-      const cats = ['Tất cả', ...new Set(allSamples.map((s) => s.category).filter(Boolean))];
-      if (!cats.includes(state.sampleCategory)) state.sampleCategory = 'Tất cả';
-      const filtered = state.sampleCategory === 'Tất cả'
-        ? allSamples
-        : allSamples.filter((s) => s.category === state.sampleCategory);
-
       wrap.innerHTML = allSamples.length
-        ? `
-          <div class="filter-scroll-wrap" style="margin-bottom:10px;">
-            <div class="filter-bar" style="justify-content:flex-start;margin-bottom:0;">
-              ${cats.map((c) => `<button type="button" class="filter-chip ${c === state.sampleCategory ? 'active' : ''}" data-scat="${escapeHtml(c)}" style="padding:6px 12px;font-size:0.78rem;">${escapeHtml(c)}</button>`).join('')}
-            </div>
-          </div>
-          <div class="detail-photos-grid">${filtered.map((s) => `
-            <article class="tone-card" data-open-sample="${escapeHtml(s.id)}">
-              <div class="tone-media" style="aspect-ratio:3/4;">
-                <img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.title)}" loading="lazy" />
-                <div class="tone-media-top">
-                  <span class="tone-pill" style="background:rgba(12,12,15,0.76);font-size:0.66rem;">${escapeHtml(s.category || 'Portfolio')}</span>
-                </div>
-              </div>
-              <div class="tone-body" style="padding:10px 12px;">
-                <h4 style="margin:0 0 3px;font-size:0.88rem;">${escapeHtml(s.title)}</h4>
-                ${s.note ? `<p style="margin:0;font-size:0.74rem;">${escapeHtml(s.note)}</p>` : ''}
-              </div>
-            </article>
+        ? `<div class="masonry-grid">${allSamples.map((s) => `
+            <button type="button" class="masonry-item" data-open-sample="${escapeHtml(s.id)}" aria-label="Xem ảnh mẫu">
+              <img src="${escapeHtml(s.image)}" alt="Ảnh mẫu" decoding="async" />
+            </button>
           `).join('')}</div>`
-        : `<div style="text-align:center;color:var(--text-muted);padding:34px;">Thợ ảnh chưa đăng ảnh mẫu.</div>`;
+        : `<div style="text-align:center;color:var(--text-muted);padding:34px;">Chưa có ảnh mẫu.</div>`;
 
-      wrap.querySelectorAll('[data-scat]').forEach((btn) => {
-        btn.addEventListener('click', () => { state.sampleCategory = btn.dataset.scat; renderDetailContent(); });
-      });
       wrap.querySelectorAll('[data-open-sample]').forEach((card) => {
         card.addEventListener('click', () => openSampleModal(card.dataset.openSample));
       });
@@ -408,10 +384,7 @@
   function openSampleModal(sampleId) {
     const s = (state.data.samplePhotos || []).find((x) => x.id === sampleId);
     if (!s) return;
-    document.getElementById('sampleModalTitle').textContent = s.title || 'Ảnh mẫu';
-    document.getElementById('sampleModalCat').textContent = s.category || 'Portfolio';
     document.getElementById('sampleModalImg').src = s.image || '';
-    document.getElementById('sampleModalNote').textContent = s.note || '';
     document.getElementById('sampleModal').classList.add('open');
     refreshIcons();
   }
