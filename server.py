@@ -66,7 +66,12 @@ def find_wsgi_file() -> Path | None:
 ensure_data_files()
 
 app = Flask(__name__, static_folder=str(DIST_DIR), static_url_path="")
-app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 MB upload limit
+app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024  # 50 MB upload limit
+
+
+@app.errorhandler(413)
+def handle_too_large(_err):
+    return jsonify({"error": "File ảnh quá lớn (tối đa 50 MB/ảnh)."}), 413
 
 
 def read_data():
@@ -265,10 +270,10 @@ def api_upload():
     if not file or not file.filename:
         return jsonify({"error": "Chưa chọn file ảnh."}), 400
 
-    allowed = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+    allowed = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".jfif", ".tif", ".tiff", ".gif"}
     ext = Path(file.filename).suffix.lower()
-    if ext not in allowed:
-        return jsonify({"error": "Chỉ hỗ trợ file ảnh JPG, PNG, WebP hoặc BMP."}), 400
+    if ext not in allowed and not HAS_PIL:
+        return jsonify({"error": "Chỉ hỗ trợ file ảnh JPG, PNG, WebP, JFIF, TIFF hoặc BMP."}), 400
 
     stamp = int(time.time() * 1000)
     safe = sanitize_filename(file.filename)

@@ -15,6 +15,7 @@
     selectedAlbumId: '',     // '' = Tất cả | '__unassigned__' = Chưa phân album | albumId
     selectedToneAlbumId: '', // '' = Tất cả màu ảnh
     selectedSampleIds: new Set(),
+    uploadProgress: null,    // { total, done, ok, fail, currentName, albumLabel, active }
     pricingSubTab: 'single', // 'single' | 'group'
     bookingStatusFilter: 'Tất cả',
     bookingMonthFilter: 'upcoming',
@@ -559,6 +560,27 @@
         </div>
       ` : ''}
 
+      ${state.uploadProgress ? (() => {
+        const up = state.uploadProgress;
+        const pct = up.total > 0 ? Math.round((up.done / up.total) * 100) : 0;
+        return `
+          <div class="upload-progress-card" id="uploadProgressCard">
+            <div class="upload-progress-top">
+              <span>${up.active ? `Đang tải ${up.done} / ${up.total} ảnh${escapeHtml(up.albumLabel)}...` : `Hoàn tất: ${up.ok} / ${up.total} ảnh${escapeHtml(up.albumLabel)}`}</span>
+              <span style="color:#ff9cb0;">${pct}%</span>
+            </div>
+            <div class="upload-progress-track">
+              <div class="upload-progress-fill" style="width:${pct}%"></div>
+            </div>
+            <div class="upload-progress-sub">
+              <span class="ok">✓ Thành công: ${up.ok}</span>
+              ${up.fail > 0 ? `<span class="err">✗ Lỗi: ${up.fail}</span>` : ''}
+              ${up.currentName ? `<span>File: ${escapeHtml(up.currentName)}</span>` : ''}
+            </div>
+          </div>
+        `;
+      })() : ''}
+
       ${selCount > 0 ? `
         <div class="bulk-action-bar">
           <div>Đã tích chọn <strong style="color:#fff;">${selCount}</strong> ảnh</div>
@@ -616,31 +638,87 @@
 
     const handleMultiUpload = async (inputEl) => {
       const files = Array.from(inputEl?.files || []);
-      if (inputEl) inputEl.value = '';
       if (!files.length) return;
+      if (state.uploadProgress && state.uploadProgress.active) {
+        showToast('Đang có lượt upload chạy, vui lòng đợi xong nhé!', 'info');
+        return;
+      }
 
+      // Capture target photographer & album BEFORE any await so switching tabs/albums mid-upload never misplaces photos
       const targetPhId = ph.id;
       const targetAlbumId = currentAlbum ? currentAlbum.id : '';
       const targetAlbumLabel = currentAlbum ? ` vào album "${currentAlbum.name}"` : '';
 
-      showToast(`Đang tải ${files.length} ảnh${targetAlbumLabel}...`, 'info');
-      let okCount = 0;
-      for (const f of files) {
-        try {
-          const out = await uploadImage(f);
-          if (!Array.isArray(state.data.samplePhotos)) state.data.samplePhotos = [];
-          state.data.samplePhotos.push({
-            id: uid('mau'),
-            photographerId: targetPhId,
-            albumId: targetAlbumId,
-            image: out.url
-          });
-          okCount += 1;
-        } catch (err) {
-          showToast(`Lỗi ${f.name}: ${err.message}`, 'error');
+      state.uploadProgress = {
+        total: files.length,
+        done: 0,
+        ok: 0,
+        fail: 0,
+        currentName: '',
+        albumLabel: targetAlbumLabel,
+        active: true
+      };
+      renderWorkspace();
+      refreshIcons();
+
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          state.uploadProgress.currentName = f.name;
+          if (state.wsTab === 'samples') {
+            renderWorkspace();
+            refreshIcons();
+          }
+
+          try {
+            const out = await uploadImage(f);
+            if (!Array.isArray(state.data.samplePhotos)) state.data.samplePhotos = [];
+            state.data.samplePhotos.push({
+              id: uid('mau'),
+              photographerId: targetPhId,
+              albumId: targetAlbumId,
+              image: out.url
+            });
+            state.uploadProgress.ok += 1;
+            // Persist incrementally so previously uploaded photos are never lost if a later file fails
+            const saveRes = await saveData(state.data);
+            state.data = saveRes.data;
+            state.mode = saveRes.mode;
+          } catch (err) {
+            state.uploadProgress.fail += 1;
+            showToast(`Lỗi "${f.name}": ${err.message}`, 'error');
+          } finally {
+            state.uploadProgress.done += 1;
+          }
+        }
+      } finally {
+        if (inputEl) inputEl.value = '';
+        if (state.uploadProgress) {
+          state.uploadProgress.active = false;
+          state.uploadProgress.currentName = '';
+        }
+        updateHeaderChrome();
+        if (state.wsTab === 'samples') {
+          renderWorkspace();
+          refreshIcons();
         }
       }
-      if (okCount > 0) await persist(`Đã thêm ${okCount} ảnh${targetAlbumLabel}`);
+
+      const { ok, fail, total } = state.uploadProgress || { ok: 0, fail: 0, total: files.length };
+      if (ok > 0) {
+        showToast(`Đã upload xong ${ok}/${total} ảnh${targetAlbumLabel}${fail ? ` (${fail} lỗi)` : ''}!`, fail ? 'info' : 'success');
+      } else {
+        showToast('Không thể upload ảnh. Vui lòng kiểm tra định dạng/kích thước hoặc mạng.', 'error');
+      }
+      setTimeout(() => {
+        if (state.uploadProgress && !state.uploadProgress.active) {
+          state.uploadProgress = null;
+          if (state.wsTab === 'samples') {
+            renderWorkspace();
+            refreshIcons();
+          }
+        }
+      }, 4500);
     };
 
     wrap.querySelectorAll('[data-admin-album]').forEach((btn) => {

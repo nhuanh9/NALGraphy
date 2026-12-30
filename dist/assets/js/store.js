@@ -104,23 +104,31 @@
   }
 
   function writeLocalStorage(data, source = 'local') {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    localStorage.setItem(META_KEY, JSON.stringify({
-      savedAt: Date.now(),
-      updatedAt: data.updatedAt || new Date().toISOString(),
-      source
-    }));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem(META_KEY, JSON.stringify({
+        savedAt: Date.now(),
+        updatedAt: data.updatedAt || new Date().toISOString(),
+        source
+      }));
+    } catch (err) {
+      // Ignore QuotaExceededError so server-side data.json saves still succeed cleanly
+      console.warn('LocalStorage quota skipped:', err?.message || err);
+    }
   }
 
-  async function detectServer() {
+  let _serverCache = null;
+  async function detectServer(forceRefresh = false) {
+    if (!forceRefresh && _serverCache === true) return true;
     try {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 1400);
+      const timer = setTimeout(() => ctrl.abort(), 5000);
       const res = await fetch('/api/health', { cache: 'no-store', signal: ctrl.signal });
       clearTimeout(timer);
       if (res.ok) {
         const json = await res.json();
-        return json && json.status === 'ok';
+        _serverCache = Boolean(json && json.status === 'ok');
+        return _serverCache;
       }
     } catch (_) {}
     return false;
@@ -324,8 +332,14 @@
       const fd = new FormData();
       fd.append('file', file);
       const res = await fetch('/api/upload', { method: 'POST', body: fd });
-      const out = await res.json();
-      if (!res.ok) throw new Error(out.error || 'Tải ảnh thất bại.');
+      const rawText = await res.text();
+      let out = null;
+      try { out = JSON.parse(rawText); } catch (_) {}
+      if (!res.ok) {
+        const errMsg = (out && out.error) || (res.status === 413 ? 'Ảnh quá nặng (tối đa 50 MB).' : `Lỗi server HTTP ${res.status}`);
+        throw new Error(errMsg);
+      }
+      if (!out || !out.url) throw new Error('Server không trả về đường dẫn ảnh.');
       return { url: out.url, mode: 'server', info: `${out.sizeKB} KB${out.optimized ? ' (đã tối ưu WebP)' : ''}` };
     }
     const dataUrl = await resizeImageClientSide(file, 1100, 0.78);

@@ -3345,6 +3345,54 @@ body {
   color: #fff;
 }
 
+/* Upload Progress Bar & Per-Photo Counter */
+.upload-progress-card {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #17171f;
+  border: 1px solid rgba(255, 94, 126, 0.45);
+  margin-bottom: 12px;
+}
+
+.upload-progress-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.upload-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.upload-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--accent-grad);
+  transition: width 0.22s ease;
+}
+
+.upload-progress-sub {
+  margin-top: 6px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.upload-progress-sub .ok { color: #6ee7b7; font-weight: 700; }
+.upload-progress-sub .err { color: #fca5a5; font-weight: 700; }
+
 .pure-lightbox {
   position: relative;
   max-width: 94vw;
