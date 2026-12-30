@@ -112,7 +112,8 @@
       "imageBefore": "assets/images/tone_trang_hong_before.webp",
       "name": "Trắng Hồng Lạnh",
       "photographerId": "th-giang",
-      "shortDesc": "Da trong veo, má ửng hồng nhẹ nhàng, nền trời mát mắt."
+      "shortDesc": "Da trong veo, má ửng hồng nhẹ nhàng, nền trời mát mắt.",
+      "albumId": "talb-1"
     },
     {
       "badge": "Signature",
@@ -124,7 +125,8 @@
       "imageBefore": "assets/images/tone_classic_neg_before.webp",
       "name": "Classic Negative",
       "photographerId": "th-dieu",
-      "shortDesc": "Xanh rêu trầm, vùng sáng ấm hoài niệm chuẩn phim Fuji."
+      "shortDesc": "Xanh rêu trầm, vùng sáng ấm hoài niệm chuẩn phim Fuji.",
+      "albumId": "talb-2"
     },
     {
       "badge": "Tối giản",
@@ -136,7 +138,8 @@
       "imageBefore": "assets/images/tone_classic_chrome_before.webp",
       "name": "Classic Chrome",
       "photographerId": "th-nal",
-      "shortDesc": "Màu thanh lịch, độ bão hòa tiết chế, chuẩn tạp chí trẻ."
+      "shortDesc": "Màu thanh lịch, độ bão hòa tiết chế, chuẩn tạp chí trẻ.",
+      "albumId": "talb-3"
     },
     {
       "badge": "Cinematic",
@@ -148,7 +151,8 @@
       "imageBefore": "assets/images/tone_leica_before.webp",
       "name": "Leica Look",
       "photographerId": "th-nal",
-      "shortDesc": "Tương phản nổi khối, bokeh ấm, ánh sáng chiều tà cực sang."
+      "shortDesc": "Tương phản nổi khối, bokeh ấm, ánh sáng chiều tà cực sang.",
+      "albumId": "talb-4"
     },
     {
       "badge": "Hoài niệm",
@@ -160,7 +164,8 @@
       "imageBefore": "assets/images/tone_film_am_before.webp",
       "name": "Film Ấm 35mm",
       "photographerId": "th-giang",
-      "shortDesc": "Nắng mật ong rực rỡ, hạt film mịn, ấm áp như ký ức mùa hè."
+      "shortDesc": "Nắng mật ong rực rỡ, hạt film mịn, ấm áp như ký ức mùa hè.",
+      "albumId": "talb-5"
     },
     {
       "badge": "Trending",
@@ -172,7 +177,8 @@
       "imageBefore": "assets/images/event_prom_before.webp",
       "name": "Flash Night Party",
       "photographerId": "th-dieu",
-      "shortDesc": "Đánh flash trực diện cá tính, rực rỡ pháo sáng & tiệc đêm."
+      "shortDesc": "Đánh flash trực diện cá tính, rực rỡ pháo sáng & tiệc đêm.",
+      "albumId": "talb-6"
     },
     {
       "badge": "Best Seller",
@@ -184,7 +190,8 @@
       "imageBefore": "assets/images/tone_trang_hong_before.webp",
       "name": "Trắng Hồng Lạnh",
       "photographerId": "th-huyen",
-      "shortDesc": "Da trong veo, má ửng hồng nhẹ nhàng, nền trời mát mắt."
+      "shortDesc": "Da trong veo, má ửng hồng nhẹ nhàng, nền trời mát mắt.",
+      "albumId": "talb-7"
     },
     {
       "badge": "Signature",
@@ -196,7 +203,8 @@
       "imageBefore": "assets/images/tone_classic_neg_before.webp",
       "name": "Classic Negative",
       "photographerId": "th-huyen",
-      "shortDesc": "Xanh rêu trầm, vùng sáng ấm hoài niệm chuẩn phim Fuji."
+      "shortDesc": "Xanh rêu trầm, vùng sáng ấm hoài niệm chuẩn phim Fuji.",
+      "albumId": "talb-8"
     }
   ],
   "benefits": [
@@ -7699,6 +7707,48 @@
       "id": "alb-huyen-2",
       "photographerId": "th-huyen",
       "name": "Sự kiện"
+    }
+  ],
+  "toneAlbums": [
+    {
+      "id": "talb-1",
+      "photographerId": "th-giang",
+      "name": "Trắng hồng"
+    },
+    {
+      "id": "talb-2",
+      "photographerId": "th-dieu",
+      "name": "Film / Retro"
+    },
+    {
+      "id": "talb-3",
+      "photographerId": "th-nal",
+      "name": "Editorial"
+    },
+    {
+      "id": "talb-4",
+      "photographerId": "th-nal",
+      "name": "Tối / Night"
+    },
+    {
+      "id": "talb-5",
+      "photographerId": "th-giang",
+      "name": "Film / Retro"
+    },
+    {
+      "id": "talb-6",
+      "photographerId": "th-dieu",
+      "name": "Tối / Night"
+    },
+    {
+      "id": "talb-7",
+      "photographerId": "th-huyen",
+      "name": "Trắng hồng"
+    },
+    {
+      "id": "talb-8",
+      "photographerId": "th-huyen",
+      "name": "Film / Retro"
     }
   ]
 }

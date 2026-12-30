@@ -7,6 +7,7 @@
     selectedPhId: '',       // '' = Directory View, else Detail View
     detailTab: 'prices',    // 'prices' | 'samples' | 'photos' | 'schedule' | 'addons' | 'benefits'
     selectedAlbumId: '',    // '' = Tất cả ảnh mẫu
+    selectedToneAlbumId: '', // '' = Tất cả màu ảnh
     pricingSubTab: 'single', // 'single' | 'group'
     calYear: new Date().getFullYear(),
     calMonth: new Date().getMonth(),
@@ -90,6 +91,7 @@
     state.selectedPhId = ph.id;
     state.detailTab = tab;
     state.selectedAlbumId = '';
+    state.selectedToneAlbumId = '';
     state.calSelectedDate = '';
     state.pricingSubTab = phItems(state.data.singlePackages, ph.id).length ? 'single' : 'group';
     state.selectedPackageId = '';
@@ -433,25 +435,57 @@
         card.addEventListener('click', () => openSampleModal(card.dataset.openSample));
       });
     } else if (state.detailTab === 'photos') {
-      const tones = phItems(state.data.colorTones, ph.id);
-      wrap.innerHTML = tones.length
-        ? `<div class="detail-photos-grid">${tones.map((t) => `
-            <article class="tone-card" data-open-tone="${escapeHtml(t.id)}">
-              <div class="tone-media" style="aspect-ratio:3/4;">
-                <img src="${escapeHtml(t.imageAfter)}" alt="${escapeHtml(t.name)}" loading="lazy" />
-                <div class="tone-media-top">
-                  <span class="tone-pill" style="background:rgba(12,12,15,0.76);font-size:0.66rem;">Before / After</span>
-                  ${t.badge ? `<span class="tone-pill" style="background:var(--accent-grad);color:#fff;border:none;font-size:0.66rem;">${escapeHtml(t.badge)}</span>` : ''}
-                </div>
-              </div>
-              <div class="tone-body" style="padding:10px 12px;">
-                <h4 style="margin:0 0 4px;font-size:0.9rem;">${escapeHtml(t.name)}</h4>
-                <p style="margin:0;font-size:0.75rem;">${escapeHtml(t.shortDesc || 'Chạm để kéo Before / After')}</p>
-              </div>
-            </article>
-          `).join('')}</div>`
+      const tAlbums = phItems(state.data.toneAlbums || [], ph.id);
+      const allTones = phItems(state.data.colorTones || [], ph.id);
+      if (state.selectedToneAlbumId && !tAlbums.some((a) => a.id === state.selectedToneAlbumId)) {
+        state.selectedToneAlbumId = '';
+      }
+      const filteredTones = state.selectedToneAlbumId
+        ? allTones.filter((t) => t.albumId === state.selectedToneAlbumId)
+        : allTones;
+
+      const tAlbumBar = tAlbums.length
+        ? `<div class="album-bar">
+             <button type="button" class="album-pill ${!state.selectedToneAlbumId ? 'active' : ''}" data-talbum-id="">
+               <span>Tất cả</span><span class="cnt">${allTones.length}</span>
+             </button>
+             ${tAlbums.map((a) => {
+               const cnt = allTones.filter((t) => t.albumId === a.id).length;
+               return `<button type="button" class="album-pill ${state.selectedToneAlbumId === a.id ? 'active' : ''}" data-talbum-id="${escapeHtml(a.id)}">
+                 <span>${escapeHtml(a.name)}</span><span class="cnt">${cnt}</span>
+               </button>`;
+             }).join('')}
+           </div>`
+        : '';
+
+      wrap.innerHTML = allTones.length
+        ? `${tAlbumBar}
+           ${filteredTones.length
+             ? `<div class="detail-photos-grid">${filteredTones.map((t) => `
+                  <article class="tone-card" data-open-tone="${escapeHtml(t.id)}">
+                    <div class="tone-media" style="aspect-ratio:3/4;">
+                      <img src="${escapeHtml(t.imageAfter)}" alt="${escapeHtml(t.name)}" decoding="async" />
+                      <div class="tone-media-top">
+                        <span class="tone-pill" style="background:rgba(12,12,15,0.76);font-size:0.66rem;">Before / After</span>
+                        ${t.badge ? `<span class="tone-pill" style="background:var(--accent-grad);color:#fff;border:none;font-size:0.66rem;">${escapeHtml(t.badge)}</span>` : ''}
+                      </div>
+                    </div>
+                    <div class="tone-body" style="padding:10px 12px;">
+                      <h4 style="margin:0 0 4px;font-size:0.9rem;">${escapeHtml(t.name)}</h4>
+                      <p style="margin:0;font-size:0.75rem;">${escapeHtml(t.shortDesc || 'Chạm để kéo Before / After')}</p>
+                    </div>
+                  </article>
+                `).join('')}</div>`
+             : `<div style="text-align:center;color:var(--text-muted);padding:30px;">Album màu này chưa có ảnh.</div>`
+           }`
         : `<div style="text-align:center;color:var(--text-muted);padding:34px;">Thợ ảnh chưa cấu hình tone màu.</div>`;
 
+      wrap.querySelectorAll('[data-talbum-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedToneAlbumId = btn.dataset.talbumId;
+          renderDetailContent();
+        });
+      });
       wrap.querySelectorAll('[data-open-tone]').forEach((card) => {
         card.addEventListener('click', () => openToneModal(card.dataset.openTone));
       });

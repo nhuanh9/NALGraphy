@@ -13,6 +13,7 @@
     selectedPhId: '',
     wsTab: 'bookings',       // 'bookings' | 'prices' | 'samples' | 'tones' | 'addons' | 'benefits' | 'profile'
     selectedAlbumId: '',     // '' = Tất cả ảnh mẫu
+    selectedToneAlbumId: '', // '' = Tất cả màu ảnh
     pricingSubTab: 'single', // 'single' | 'group'
     bookingStatusFilter: 'Tất cả',
     bookingMonthFilter: 'upcoming',
@@ -193,6 +194,7 @@
       btn.addEventListener('click', () => {
         state.wsTab = 'bookings';
         state.selectedAlbumId = '';
+        state.selectedToneAlbumId = '';
         state.bookingStatusFilter = 'Tất cả';
         state.bookingMonthFilter = 'upcoming';
         state.bookingSearch = '';
@@ -635,15 +637,51 @@
   }
 
   function renderWsTones(wrap, ph) {
-    const list = phItems(state.data.colorTones || []);
+    if (!Array.isArray(state.data.toneAlbums)) state.data.toneAlbums = [];
+    if (!Array.isArray(state.data.colorTones)) state.data.colorTones = [];
+    const tAlbums = phItems(state.data.toneAlbums);
+    const all = phItems(state.data.colorTones);
+    if (state.selectedToneAlbumId && !tAlbums.some((a) => a.id === state.selectedToneAlbumId)) {
+      state.selectedToneAlbumId = '';
+    }
+    const currentTAlbum = tAlbums.find((a) => a.id === state.selectedToneAlbumId) || null;
+    const list = currentTAlbum ? all.filter((t) => t.albumId === currentTAlbum.id) : all;
+
     wrap.innerHTML = `
       <div class="ws-section-head">
         <h2>Màu ảnh Before / After (${list.length})</h2>
         <button type="button" class="btn-primary" id="addBtn" style="padding:8px 14px;font-size:0.84rem;">
           <i data-lucide="plus" width="15" height="15"></i>
-          <span>Thêm màu ảnh</span>
+          <span>Thêm màu${currentTAlbum ? ` vào "${escapeHtml(currentTAlbum.name)}"` : ''}</span>
         </button>
       </div>
+
+      <div class="album-bar">
+        <button type="button" class="album-pill ${!state.selectedToneAlbumId ? 'active' : ''}" data-admin-talbum="">
+          <span>Tất cả</span><span class="cnt">${all.length}</span>
+        </button>
+        ${tAlbums.map((a) => {
+          const cnt = all.filter((t) => t.albumId === a.id).length;
+          return `<button type="button" class="album-pill ${state.selectedToneAlbumId === a.id ? 'active' : ''}" data-admin-talbum="${escapeHtml(a.id)}">
+            <span>${escapeHtml(a.name)}</span><span class="cnt">${cnt}</span>
+          </button>`;
+        }).join('')}
+        <button type="button" class="album-pill add-pill" id="addToneAlbumBtn">
+          <i data-lucide="folder-plus" width="14" height="14"></i>
+          <span>Album màu mới</span>
+        </button>
+      </div>
+
+      ${currentTAlbum ? `
+        <div class="album-active-tools">
+          <span>Đang mở album màu: <strong style="color:#fff;">${escapeHtml(currentTAlbum.name)}</strong> (${list.length} màu)</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-sm" id="renameToneAlbumBtn"><i data-lucide="pencil" width="13" height="13"></i> Đổi tên</button>
+            <button type="button" class="btn-sm danger" id="delToneAlbumBtn"><i data-lucide="trash-2" width="13" height="13"></i> Xóa album</button>
+          </div>
+        </div>
+      ` : ''}
+
       <div class="ws-photos-grid">
         ${list.length ? list.map((t) => `
           <div class="admin-item-card" style="padding:10px;gap:8px;">
@@ -651,18 +689,46 @@
               <img src="${escapeHtml(t.imageBefore || t.imageAfter)}" alt="Trước" style="width:100%;aspect-ratio:3/4;object-fit:cover;" />
               <img src="${escapeHtml(t.imageAfter)}" alt="Sau" style="width:100%;aspect-ratio:3/4;object-fit:cover;" />
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <span class="tone-pill" style="font-size:0.66rem;padding:2px 8px;">${escapeHtml(t.category || 'Tone')}</span>
-            </div>
             <div style="font-size:0.86rem;font-weight:700;">${escapeHtml(t.name)}</div>
             <div style="display:flex;gap:6px;margin-top:auto;">
               <button type="button" class="btn-sm" style="flex:1;justify-content:center;" data-edit="${escapeHtml(t.id)}">Sửa</button>
               <button type="button" class="btn-sm danger" data-del="${escapeHtml(t.id)}"><i data-lucide="trash-2" width="13" height="13"></i></button>
             </div>
           </div>
-        `).join('') : `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:28px;">Chưa có tone màu nào.</div>`}
+        `).join('') : `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:28px;">Album màu này chưa có tone nào.</div>`}
       </div>
     `;
+
+    wrap.querySelectorAll('[data-admin-talbum]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.selectedToneAlbumId = btn.dataset.adminTalbum;
+        renderWorkspace();
+        refreshIcons();
+      });
+    });
+    document.getElementById('addToneAlbumBtn')?.addEventListener('click', async () => {
+      const name = prompt('Tên album màu mới (VD: Film ấm, Trắng hồng, Night...):');
+      if (!name || !name.trim()) return;
+      const newAlb = { id: uid('talb'), photographerId: ph.id, name: name.trim() };
+      state.data.toneAlbums.push(newAlb);
+      state.selectedToneAlbumId = newAlb.id;
+      await persist(`Đã tạo album màu "${newAlb.name}"`);
+    });
+    document.getElementById('renameToneAlbumBtn')?.addEventListener('click', async () => {
+      if (!currentTAlbum) return;
+      const name = prompt('Đổi tên album màu:', currentTAlbum.name);
+      if (!name || !name.trim()) return;
+      currentTAlbum.name = name.trim();
+      await persist('Đã đổi tên album màu');
+    });
+    document.getElementById('delToneAlbumBtn')?.addEventListener('click', async () => {
+      if (!currentTAlbum) return;
+      if (!confirm(`Xóa album màu "${currentTAlbum.name}"? (Các tone bên trong vẫn giữ lại ở mục Tất cả.)`)) return;
+      state.data.colorTones.forEach((t) => { if (t.albumId === currentTAlbum.id) t.albumId = ''; });
+      state.data.toneAlbums = state.data.toneAlbums.filter((a) => a.id !== currentTAlbum.id);
+      state.selectedToneAlbumId = '';
+      await persist('Đã xóa album màu');
+    });
     bindCrudButtons('tones');
   }
 
@@ -960,10 +1026,19 @@
         });
       }, 20);
     } else if (type === 'tones') {
+      const tAlbums = phItems(state.data.toneAlbums || []);
+      const curAlbId = item ? (item.albumId || '') : (state.selectedToneAlbumId || '');
       titleEl.textContent = item ? 'Sửa màu ảnh' : 'Thêm màu ảnh (Before / After)';
       fieldsEl.innerHTML = `
         <div class="form-field"><label>Tên màu / ảnh *</label><input name="name" value="${escapeHtml(item?.name || '')}" required /></div>
-        <div class="form-field"><label>Danh mục</label><input name="category" value="${escapeHtml(item?.category || 'Film / Retro')}" /></div>
+        <div class="form-field">
+          <label>Thuộc album màu</label>
+          <select name="albumId">
+            <option value="" ${!curAlbId ? 'selected' : ''}>Chưa phân album</option>
+            ${tAlbums.map((a) => `<option value="${escapeHtml(a.id)}" ${curAlbId === a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-field full"><label>Danh mục / Tag nhỏ</label><input name="category" value="${escapeHtml(item?.category || '')}" placeholder="VD: Film / Retro, Trắng hồng..." /></div>
         <div class="form-field full">
           <label>Ảnh sau chỉnh (After) *</label>
           <div style="display:flex;gap:8px;">
@@ -1105,11 +1180,14 @@
       };
     } else if (type === 'tones') {
       const after = fd.get('imageAfter').trim();
+      const chosenAlbumId = String(fd.get('albumId') || '');
+      const tAlbObj = (state.data.toneAlbums || []).find((a) => a.id === chosenAlbumId);
       rec = {
         id: id || uid('tone'),
         photographerId: phId,
+        albumId: chosenAlbumId,
         name: fd.get('name').trim(),
-        category: fd.get('category').trim() || 'Tone',
+        category: fd.get('category').trim() || tAlbObj?.name || 'Tone',
         badge: '',
         imageAfter: after,
         imageBefore: fd.get('imageBefore').trim() || after,
