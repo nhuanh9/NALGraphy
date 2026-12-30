@@ -3247,6 +3247,28 @@ body {
   border-color: transparent;
 }
 
+.masonry-move-btn {
+  position: absolute;
+  top: 8px;
+  right: 44px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(12, 12, 16, 0.8);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.masonry-move-btn:hover {
+  background: rgba(255, 94, 126, 0.92);
+  border-color: transparent;
+}
+
 .pure-lightbox {
   position: relative;
   max-width: 94vw;
@@ -3285,6 +3307,77 @@ body {
 .pure-lightbox-close:hover {
   border-color: var(--pink);
   color: #ff9cb0;
+}
+
+/* Compact Album Bar */
+.album-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+}
+
+.album-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.album-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+}
+
+.album-pill:hover {
+  color: #fff;
+  border-color: rgba(255, 94, 126, 0.5);
+}
+
+.album-pill.active {
+  background: var(--accent-grad);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 6px 18px -6px rgba(255, 94, 126, 0.7);
+}
+
+.album-pill.add-pill {
+  border-style: dashed;
+  border-color: rgba(255, 94, 126, 0.5);
+  color: #ff9cb0;
+}
+
+.album-pill .cnt {
+  opacity: 0.78;
+  font-weight: 600;
+  font-size: 0.72rem;
+}
+
+.album-active-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 94, 126, 0.08);
+  border: 1px solid rgba(255, 94, 126, 0.25);
+  margin-bottom: 12px;
+  font-size: 0.82rem;
 }
 
 /* Responsive */

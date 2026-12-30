@@ -12,6 +12,7 @@
     view: 'picker',          // 'picker' | 'workspace' | 'settings'
     selectedPhId: '',
     wsTab: 'bookings',       // 'bookings' | 'prices' | 'samples' | 'tones' | 'addons' | 'benefits' | 'profile'
+    selectedAlbumId: '',     // '' = Tất cả ảnh mẫu
     pricingSubTab: 'single', // 'single' | 'group'
     bookingStatusFilter: 'Tất cả',
     bookingMonthFilter: 'upcoming',
@@ -191,6 +192,7 @@
     grid.querySelectorAll('[data-open-ws]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.wsTab = 'bookings';
+        state.selectedAlbumId = '';
         state.bookingStatusFilter = 'Tất cả';
         state.bookingMonthFilter = 'upcoming';
         state.bookingSearch = '';
@@ -475,7 +477,16 @@
   }
 
   function renderWsSamples(wrap, ph) {
-    const list = phItems(state.data.samplePhotos || []);
+    if (!Array.isArray(state.data.albums)) state.data.albums = [];
+    if (!Array.isArray(state.data.samplePhotos)) state.data.samplePhotos = [];
+    const albums = phItems(state.data.albums);
+    const all = phItems(state.data.samplePhotos);
+    if (state.selectedAlbumId && !albums.some((a) => a.id === state.selectedAlbumId)) {
+      state.selectedAlbumId = '';
+    }
+    const currentAlbum = albums.find((a) => a.id === state.selectedAlbumId) || null;
+    const list = currentAlbum ? all.filter((s) => s.albumId === currentAlbum.id) : all;
+
     wrap.innerHTML = `
       <div class="ws-section-head">
         <h2>Ảnh mẫu (${list.length})</h2>
@@ -486,16 +497,45 @@
           </button>
           <label class="btn-primary" style="padding:8px 14px;font-size:0.84rem;cursor:pointer;">
             <i data-lucide="upload" width="15" height="15"></i>
-            <span>Upload ảnh (chọn nhiều)</span>
+            <span>Upload${currentAlbum ? ` vào "${escapeHtml(currentAlbum.name)}"` : ' ảnh'}</span>
             <input type="file" id="multiSampleUpload" accept="image/*" multiple style="display:none;" />
           </label>
         </div>
       </div>
 
+      <div class="album-bar">
+        <button type="button" class="album-pill ${!state.selectedAlbumId ? 'active' : ''}" data-admin-album="">
+          <span>Tất cả</span><span class="cnt">${all.length}</span>
+        </button>
+        ${albums.map((a) => {
+          const cnt = all.filter((s) => s.albumId === a.id).length;
+          return `<button type="button" class="album-pill ${state.selectedAlbumId === a.id ? 'active' : ''}" data-admin-album="${escapeHtml(a.id)}">
+            <span>${escapeHtml(a.name)}</span><span class="cnt">${cnt}</span>
+          </button>`;
+        }).join('')}
+        <button type="button" class="album-pill add-pill" id="addAlbumBtn">
+          <i data-lucide="folder-plus" width="14" height="14"></i>
+          <span>Album mới</span>
+        </button>
+      </div>
+
+      ${currentAlbum ? `
+        <div class="album-active-tools">
+          <span>Đang mở album: <strong style="color:#fff;">${escapeHtml(currentAlbum.name)}</strong> (${list.length} ảnh)</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-sm" id="renameAlbumBtn"><i data-lucide="pencil" width="13" height="13"></i> Đổi tên</button>
+            <button type="button" class="btn-sm danger" id="delAlbumBtn"><i data-lucide="trash-2" width="13" height="13"></i> Xóa album</button>
+          </div>
+        </div>
+      ` : ''}
+
       ${list.length
         ? `<div class="masonry-grid">${list.map((s) => `
             <div class="masonry-item" style="cursor:default;">
               <img src="${escapeHtml(s.image)}" alt="Ảnh mẫu" decoding="async" />
+              ${albums.length ? `<button type="button" class="masonry-move-btn" data-move-sample="${escapeHtml(s.id)}" title="Chuyển album" aria-label="Chuyển album">
+                <i data-lucide="folder-input" width="14" height="14"></i>
+              </button>` : ''}
               <button type="button" class="masonry-del-btn" data-del-sample="${escapeHtml(s.id)}" title="Xóa ảnh" aria-label="Xóa ảnh">
                 <i data-lucide="x" width="15" height="15"></i>
               </button>
@@ -503,7 +543,7 @@
           `).join('')}</div>`
         : `<label style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:42px 20px;border:2px dashed var(--border-strong);border-radius:18px;color:var(--text-muted);cursor:pointer;text-align:center;">
              <i data-lucide="image-plus" width="28" height="28" style="color:var(--pink);"></i>
-             <span style="font-weight:700;color:#fff;">Chạm để chọn &amp; upload ảnh mẫu</span>
+             <span style="font-weight:700;color:#fff;">Upload ảnh mẫu${currentAlbum ? ` vào album "${escapeHtml(currentAlbum.name)}"` : ''}</span>
              <span style="font-size:0.8rem;">Không cần nhập text — tự giữ nguyên tỷ lệ ảnh</span>
              <input type="file" id="emptySampleUpload" accept="image/*" multiple style="display:none;" />
            </label>`
@@ -513,7 +553,6 @@
     const handleMultiUpload = async (fileList) => {
       const files = Array.from(fileList || []);
       if (!files.length) return;
-      if (!Array.isArray(state.data.samplePhotos)) state.data.samplePhotos = [];
       showToast(`Đang tải ${files.length} ảnh...`, 'info');
       let okCount = 0;
       for (const f of files) {
@@ -522,6 +561,7 @@
           state.data.samplePhotos.push({
             id: uid('mau'),
             photographerId: ph.id,
+            albumId: state.selectedAlbumId || '',
             image: out.url
           });
           okCount += 1;
@@ -529,24 +569,54 @@
           showToast(`Lỗi ${f.name}: ${err.message}`, 'error');
         }
       }
-      if (okCount > 0) {
-        await persist(`Đã thêm ${okCount} ảnh mẫu`);
-      }
+      if (okCount > 0) await persist(`Đã thêm ${okCount} ảnh`);
     };
 
+    wrap.querySelectorAll('[data-admin-album]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.selectedAlbumId = btn.dataset.adminAlbum;
+        renderWorkspace();
+        refreshIcons();
+      });
+    });
+    document.getElementById('addAlbumBtn')?.addEventListener('click', async () => {
+      const name = prompt('Tên album mới (VD: Kỷ yếu, Áo dài, Picnic...):');
+      if (!name || !name.trim()) return;
+      const newAlb = { id: uid('alb'), photographerId: ph.id, name: name.trim() };
+      state.data.albums.push(newAlb);
+      state.selectedAlbumId = newAlb.id;
+      await persist(`Đã tạo album "${newAlb.name}"`);
+    });
+    document.getElementById('renameAlbumBtn')?.addEventListener('click', async () => {
+      if (!currentAlbum) return;
+      const name = prompt('Đổi tên album:', currentAlbum.name);
+      if (!name || !name.trim()) return;
+      currentAlbum.name = name.trim();
+      await persist('Đã đổi tên album');
+    });
+    document.getElementById('delAlbumBtn')?.addEventListener('click', async () => {
+      if (!currentAlbum) return;
+      if (!confirm(`Xóa album "${currentAlbum.name}"? (Ảnh bên trong vẫn được giữ lại ở mục Tất cả.)`)) return;
+      state.data.samplePhotos.forEach((s) => { if (s.albumId === currentAlbum.id) s.albumId = ''; });
+      state.data.albums = state.data.albums.filter((a) => a.id !== currentAlbum.id);
+      state.selectedAlbumId = '';
+      await persist('Đã xóa album');
+    });
     document.getElementById('multiSampleUpload')?.addEventListener('change', (e) => handleMultiUpload(e.target.files));
     document.getElementById('emptySampleUpload')?.addEventListener('change', (e) => handleMultiUpload(e.target.files));
     document.getElementById('addSampleUrlBtn')?.addEventListener('click', async () => {
       const url = prompt('Dán URL ảnh mẫu:');
       if (!url || !url.trim()) return;
-      if (!Array.isArray(state.data.samplePhotos)) state.data.samplePhotos = [];
-      state.data.samplePhotos.push({ id: uid('mau'), photographerId: ph.id, image: url.trim() });
+      state.data.samplePhotos.push({ id: uid('mau'), photographerId: ph.id, albumId: state.selectedAlbumId || '', image: url.trim() });
       await persist('Đã thêm ảnh mẫu');
+    });
+    wrap.querySelectorAll('[data-move-sample]').forEach((btn) => {
+      btn.addEventListener('click', () => openCrudModal('move-sample', btn.dataset.moveSample));
     });
     wrap.querySelectorAll('[data-del-sample]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         if (!confirm('Xóa ảnh mẫu này?')) return;
-        state.data.samplePhotos = (state.data.samplePhotos || []).filter((x) => x.id !== btn.dataset.delSample);
+        state.data.samplePhotos = state.data.samplePhotos.filter((x) => x.id !== btn.dataset.delSample);
         await persist('Đã xóa ảnh');
       });
     });
@@ -843,6 +913,19 @@
         <div class="form-field full"><label>Mô tả ngắn</label><input name="target" value="${escapeHtml(item?.target || '')}" /></div>
         <div class="form-field full"><label>Quyền lợi (mỗi dòng 1 ý)</label><textarea name="perks" rows="4">${escapeHtml((item?.perks || []).join('\n'))}</textarea></div>
       `;
+    } else if (type === 'move-sample') {
+      const sample = (state.data.samplePhotos || []).find((x) => x.id === id);
+      const albums = phItems(state.data.albums || []);
+      titleEl.textContent = 'Chuyển ảnh vào album';
+      fieldsEl.innerHTML = `
+        <div class="form-field full">
+          <label>Chọn album</label>
+          <select name="albumId">
+            <option value="" ${!sample?.albumId ? 'selected' : ''}>Chưa phân album</option>
+            ${albums.map((a) => `<option value="${escapeHtml(a.id)}" ${sample?.albumId === a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+          </select>
+        </div>
+      `;
     } else if (type === 'samples') {
       titleEl.textContent = item ? 'Sửa ảnh mẫu' : 'Thêm ảnh mẫu';
       fieldsEl.innerHTML = `
@@ -930,6 +1013,14 @@
     const arr = listRef(type);
     const phId = activePh()?.id || '';
     let rec;
+
+    if (type === 'move-sample') {
+      const sample = (state.data.samplePhotos || []).find((x) => x.id === id);
+      if (sample) sample.albumId = String(fd.get('albumId') || '');
+      closeCrudModal();
+      await persist('Đã chuyển album');
+      return;
+    }
 
     if (type === 'photographers') {
       const uname = fd.get('username').trim().toLowerCase();

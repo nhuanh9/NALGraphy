@@ -7583,7 +7583,8 @@
       "title": "Kỷ yếu tung mũ sân trường",
       "category": "Kỷ yếu",
       "image": "assets/images/hero_graduation.webp",
-      "note": "Ánh sáng trời trong, bắt khoảnh khắc tự nhiên"
+      "note": "Ánh sáng trời trong, bắt khoảnh khắc tự nhiên",
+      "albumId": "alb-nal-1"
     },
     {
       "id": "mau-nal-2",
@@ -7591,7 +7592,8 @@
       "title": "Blazer Editorial phố hiện đại",
       "category": "Editorial",
       "image": "assets/images/tone_classic_chrome.webp",
-      "note": "Outfit vest đen tối giản, bố cục kiến trúc"
+      "note": "Outfit vest đen tối giản, bố cục kiến trúc",
+      "albumId": "alb-nal-2"
     },
     {
       "id": "mau-nal-3",
@@ -7599,7 +7601,8 @@
       "title": "Blue Hour phố đêm",
       "category": "Chân dung",
       "image": "assets/images/tone_leica.webp",
-      "note": "Chụp giờ xanh với ánh đèn bokeh tự nhiên"
+      "note": "Chụp giờ xanh với ánh đèn bokeh tự nhiên",
+      "albumId": "alb-nal-2"
     },
     {
       "id": "mau-giang-1",
@@ -7607,7 +7610,8 @@
       "title": "Áo dài đỏ & hoa ly",
       "category": "Áo dài",
       "image": "assets/images/tone_trang_hong.webp",
-      "note": "Concept truyền thống trẻ trung"
+      "note": "Concept truyền thống trẻ trung",
+      "albumId": "alb-giang-1"
     },
     {
       "id": "mau-giang-2",
@@ -7615,7 +7619,8 @@
       "title": "Nắng chiều cánh đồng cỏ",
       "category": "Chân dung",
       "image": "assets/images/tone_film_am.webp",
-      "note": "Ngược sáng Golden Hour ấm áp"
+      "note": "Ngược sáng Golden Hour ấm áp",
+      "albumId": "alb-giang-2"
     },
     {
       "id": "mau-dieu-1",
@@ -7623,7 +7628,8 @@
       "title": "Cà phê phố chiều thu",
       "category": "Chân dung",
       "image": "assets/images/tone_classic_neg.webp",
-      "note": "Bối cảnh quán cà phê mộc, cảm xúc tự sự"
+      "note": "Bối cảnh quán cà phê mộc, cảm xúc tự sự",
+      "albumId": "alb-dieu-1"
     },
     {
       "id": "mau-dieu-2",
@@ -7631,7 +7637,8 @@
       "title": "Prom đêm & pháo sáng",
       "category": "Sự kiện",
       "image": "assets/images/event_prom.webp",
-      "note": "Đánh flash trực diện rực rỡ tiệc đêm"
+      "note": "Đánh flash trực diện rực rỡ tiệc đêm",
+      "albumId": "alb-dieu-2"
     },
     {
       "id": "mau-huyen-1",
@@ -7639,7 +7646,8 @@
       "title": "Chân dung áo dài ngoại cảnh",
       "category": "Áo dài",
       "image": "assets/images/tone_trang_hong.webp",
-      "note": "Tạo dáng nhẹ nhàng, nụ cười tự nhiên"
+      "note": "Tạo dáng nhẹ nhàng, nụ cười tự nhiên",
+      "albumId": "alb-huyen-1"
     },
     {
       "id": "mau-huyen-2",
@@ -7647,7 +7655,50 @@
       "title": "Tiệc sinh nhật / Prom bạn thân",
       "category": "Sự kiện",
       "image": "assets/images/event_prom.webp",
-      "note": "Khoảnh khắc nhóm năng động buổi tối"
+      "note": "Khoảnh khắc nhóm năng động buổi tối",
+      "albumId": "alb-huyen-2"
+    }
+  ],
+  "albums": [
+    {
+      "id": "alb-nal-1",
+      "photographerId": "th-nal",
+      "name": "Kỷ yếu"
+    },
+    {
+      "id": "alb-nal-2",
+      "photographerId": "th-nal",
+      "name": "Editorial & Night"
+    },
+    {
+      "id": "alb-giang-1",
+      "photographerId": "th-giang",
+      "name": "Áo dài"
+    },
+    {
+      "id": "alb-giang-2",
+      "photographerId": "th-giang",
+      "name": "Nàng thơ"
+    },
+    {
+      "id": "alb-dieu-1",
+      "photographerId": "th-dieu",
+      "name": "Film / Cafe"
+    },
+    {
+      "id": "alb-dieu-2",
+      "photographerId": "th-dieu",
+      "name": "Prom / Sự kiện"
+    },
+    {
+      "id": "alb-huyen-1",
+      "photographerId": "th-huyen",
+      "name": "Áo dài"
+    },
+    {
+      "id": "alb-huyen-2",
+      "photographerId": "th-huyen",
+      "name": "Sự kiện"
     }
   ]
 }

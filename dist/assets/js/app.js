@@ -5,7 +5,7 @@
     data: null,
     selectedPhId: '',       // '' = Directory View, else Detail View
     detailTab: 'prices',    // 'prices' | 'samples' | 'photos' | 'addons' | 'benefits'
-    sampleCategory: 'Tất cả',
+    selectedAlbumId: '',    // '' = Tất cả ảnh mẫu
     pricingSubTab: 'single', // 'single' | 'group'
     selectedPackageId: '',
     selectedAddonIds: new Set(),
@@ -85,6 +85,7 @@
 
     state.selectedPhId = ph.id;
     state.detailTab = tab;
+    state.selectedAlbumId = '';
     state.pricingSubTab = phItems(state.data.singlePackages, ph.id).length ? 'single' : 'group';
     state.selectedPackageId = '';
     state.selectedAddonIds.clear();
@@ -268,15 +269,47 @@
         btn.addEventListener('click', () => openBookingModal({ packageId: btn.dataset.bookPkg }));
       });
     } else if (state.detailTab === 'samples') {
-      const allSamples = phItems(state.data.samplePhotos, ph.id);
+      const albums = phItems(state.data.albums || [], ph.id);
+      const allSamples = phItems(state.data.samplePhotos || [], ph.id);
+      if (state.selectedAlbumId && !albums.some((a) => a.id === state.selectedAlbumId)) {
+        state.selectedAlbumId = '';
+      }
+      const filtered = state.selectedAlbumId
+        ? allSamples.filter((s) => s.albumId === state.selectedAlbumId)
+        : allSamples;
+
+      const albumBarHtml = albums.length
+        ? `<div class="album-bar">
+             <button type="button" class="album-pill ${!state.selectedAlbumId ? 'active' : ''}" data-album-id="">
+               <span>Tất cả</span><span class="cnt">${allSamples.length}</span>
+             </button>
+             ${albums.map((a) => {
+               const cnt = allSamples.filter((s) => s.albumId === a.id).length;
+               return `<button type="button" class="album-pill ${state.selectedAlbumId === a.id ? 'active' : ''}" data-album-id="${escapeHtml(a.id)}">
+                 <span>${escapeHtml(a.name)}</span><span class="cnt">${cnt}</span>
+               </button>`;
+             }).join('')}
+           </div>`
+        : '';
+
       wrap.innerHTML = allSamples.length
-        ? `<div class="masonry-grid">${allSamples.map((s) => `
-            <button type="button" class="masonry-item" data-open-sample="${escapeHtml(s.id)}" aria-label="Xem ảnh mẫu">
-              <img src="${escapeHtml(s.image)}" alt="Ảnh mẫu" decoding="async" />
-            </button>
-          `).join('')}</div>`
+        ? `${albumBarHtml}
+           ${filtered.length
+             ? `<div class="masonry-grid">${filtered.map((s) => `
+                  <button type="button" class="masonry-item" data-open-sample="${escapeHtml(s.id)}" aria-label="Xem ảnh mẫu">
+                    <img src="${escapeHtml(s.image)}" alt="Ảnh mẫu" decoding="async" />
+                  </button>
+                `).join('')}</div>`
+             : `<div style="text-align:center;color:var(--text-muted);padding:30px;">Album này chưa có ảnh.</div>`
+           }`
         : `<div style="text-align:center;color:var(--text-muted);padding:34px;">Chưa có ảnh mẫu.</div>`;
 
+      wrap.querySelectorAll('[data-album-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedAlbumId = btn.dataset.albumId;
+          renderDetailContent();
+        });
+      });
       wrap.querySelectorAll('[data-open-sample]').forEach((card) => {
         card.addEventListener('click', () => openSampleModal(card.dataset.openSample));
       });
